@@ -9,7 +9,7 @@ from rclpy.parameter import Parameter
 
 
 class RosCommandSender(Node):
-    def __init__(self, cartesian_command_in_topic: str, joint_command_in_topic: str, gripper_cmd_topic: str, preset_publisher_topic: str, use_sim_time: bool = False):
+    def __init__(self, cartesian_command_in_topic: str, joint_command_in_topic: str, gripper_cmd_topic: str, preset_publisher_topic: str, mobile_base_cmd_topic: str, use_sim_time: bool = False):
 
         super().__init__('ros_command_sender', parameter_overrides=[
             Parameter('use_sim_time', Parameter.Type.BOOL, bool(use_sim_time))])

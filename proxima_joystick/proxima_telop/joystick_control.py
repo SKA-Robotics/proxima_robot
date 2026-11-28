@@ -82,7 +82,7 @@ class JoystickControl(Node):
 
         self.gripper_controller = GripperController()
         self.command_sender = RosCommandSender(
-            config.cartesian_command_in_topic, config.joint_command_in_topic, config.gripper_cmd_topic, config.preset_request_topic, self.get_parameter('use_sim_time').value)
+            config.cartesian_command_in_topic, config.joint_command_in_topic, config.gripper_cmd_topic, config.preset_request_topic, config.mobile_base_cmd_topic, self.get_parameter('use_sim_time').value)
         self.joy_receiver = RosJoyReceiver(config.joy_topic)
 
     def run(self):
@@ -116,8 +116,8 @@ class JoystickControl(Node):
         axes = self._process_axes(input)
         self._publish_command(axes)
         # self._control_gripper(axes[self.Axis.GRIPPER]) # real robot
-        self._control_gripper(
-            axes[self.Axis.GRIPPER_CLOSE], axes[self.Axis.GRIPPER_OPEN])
+        if(self.subsystem_mode == self.SubsystemMode.ARM):
+            self._control_gripper(axes[self.Axis.GRIPPER_CLOSE], axes[self.Axis.GRIPPER_OPEN])
 
     def _process_axes(self, input: Dict[str, float]) -> Dict[Axis, float]:
         return {
@@ -136,6 +136,9 @@ class JoystickControl(Node):
             self.Axis.JOINT_4: input["right_stick_horizontal"],
             self.Axis.JOINT_5: -input["left_stick_vertical"],
             self.Axis.JOINT_6: input["left_stick_horizontal"],
+            self.Axis.DRIVE_VX: -input["right_stick_vertical"],
+            self.Axis.DRIVE_VY: -input["left_stick_horizontal"],
+            self.Axis.DRIVE_WZ: -input["right_stick_horizontal"]
         }
 
     def _process_buttons(self, input: Dict[str, float]) -> Dict[Button, bool]:
@@ -170,7 +173,7 @@ class JoystickControl(Node):
             self.command_sender.send_drive_command(0.0, 0.0, 0.0)
             self.subsystem_mode = self.SubsystemMode.ARM
 
-        if self.subsystem_mode == self.SubsystemMode.ARM
+        if self.subsystem_mode == self.SubsystemMode.ARM:
             if buttons[self.Button.SET_FRAME_TOOL]:
                 self.frame = self.config.twist_cmd_frame_id
                 self.space_mode = self.SpaceMode.CARTESIAN
@@ -273,13 +276,6 @@ class JoystickControl(Node):
             gripper_axis_close, gripper_axis_open)
         self.command_sender.send_gripper_command(gripper_force_cmd)
 
-
-if __name__ == "__main__":
-    print("Starting joystick control")
-    joystick_control = JoystickControl()
-    joystick_control.run()
-
-
 def main(args=None):
     rclpy.init(args=args)
 
@@ -292,7 +288,8 @@ def main(args=None):
     joystick_control.joy_receiver.destroy_node()
     joystick_control.destroy_node()
     print("Joystick control finished")
-    rclpy.shutdown()
+    if rclpy.ok():
+        rclpy.shutdown()
 
 
 if __name__ == '__main__':

@@ -1,15 +1,17 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="sirius">
     <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
-    <xacro:arg name="ros2_control_hardware_type" default="isaac" />
+    <xacro:arg name="ros2_control_hardware_type" default="mock_components" />
+    <xacro:arg name="manipulator" default="6DOF" />
+    <xacro:arg name="manipulator_only" default="true" />
 
-    <!-- Import sirius urdf file -->
-    <xacro:include filename="$(find sirius_description)/robots/sirius_v2.urdf" />
+    <!-- Import proxima urdf file -->
+    <xacro:include filename="$(find proxima_description)/robots/proxima.urdf.xacro" />
 
     <!-- Import control_xacro -->
     <xacro:include filename="sirius.ros2_control.xacro" />
 
 
-    <xacro:sirius_ros2_control name="FakeSystem" initial_positions_file="$(arg initial_positions_file)" ros2_control_hardware_type="$(arg ros2_control_hardware_type)"/>
+    <xacro:sirius_ros2_control name="ProximaArm" initial_positions_file="$(arg initial_positions_file)" ros2_control_hardware_type="$(arg ros2_control_hardware_type)"/>
 
 </robot>

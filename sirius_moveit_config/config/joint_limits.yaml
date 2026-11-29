@@ -8,46 +8,52 @@ default_acceleration_scaling_factor: 0.1
 # Specific joint properties can be changed with the keys [max_position, min_position, max_velocity, max_acceleration]
 # Joint limits can be turned off with [has_velocity_limits, has_acceleration_limits]
 joint_limits:
-  joint0:
-    has_velocity_limits: true
-    max_velocity: 1.8859999999999999
-    has_acceleration_limits: true
-    max_acceleration: 2.0
-  joint1:
+  # joint_1-3: Moteus, default_velocity_limit 0.3 rev/s = 1.885 rad/s
+  joint_1:
     has_velocity_limits: true
     max_velocity: 1.885
     has_acceleration_limits: true
-    max_acceleration: 2.0
-  joint2:
+    max_acceleration: 1.885
+  joint_2:
+    # TODO: zakres pozycji do potwierdzenia z zespolem (Moteus servopos: -1.19 .. 1.57 rad?)
     has_velocity_limits: true
     max_velocity: 1.885
     has_acceleration_limits: true
-    max_acceleration: 2.0
-  joint3:
+    max_acceleration: 1.885
+  joint_3:
+    has_velocity_limits: true
+    max_velocity: 1.885
+    has_acceleration_limits: true
+    max_acceleration: 1.885
+  # joint_4: AX-12A (zakres 300 deg = +-2.617 rad, maks. ~59 rpm = 6.17 rad/s)
+  joint_4:
     has_position_limits: true
-    min_position: 0.52
-    max_position: 6.28
+    min_position: -2.617
+    max_position: 2.617
     has_velocity_limits: true
-    max_velocity: 5.0359999999999996
+    max_velocity: 6.17
     has_acceleration_limits: true
     max_acceleration: 2.0
-  joint4:
+  # joint_5: MX-106 (Velocity Limit 48.09 rpm = 5.036 rad/s)
+  joint_5:
     has_velocity_limits: true
-    max_velocity: 4.7960000000000003
+    max_velocity: 5.036
     has_acceleration_limits: true
     max_acceleration: 2.0
-  joint5:
+  # joint_6: MX-106
+  joint_6:
+    # TODO: zakres pozycji do potwierdzenia z zespolem (zawezenie ponizej +-3.14 ogranicza przeskoki nadgarstka)
     has_velocity_limits: true
-    max_velocity: 6.1779999999999999
+    max_velocity: 5.036
     has_acceleration_limits: true
     max_acceleration: 2.0
   joint_gripper_left:
     has_velocity_limits: true
-    max_velocity: 100.00
+    max_velocity: 0.1
     has_acceleration_limits: true
     max_acceleration: 2.0
   joint_gripper_right:
     has_velocity_limits: true
-    max_velocity: 100.00
+    max_velocity: 0.1
     has_acceleration_limits: true
     max_acceleration: 2.0

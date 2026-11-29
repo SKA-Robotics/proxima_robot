@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: proxima_moveit_config
+    relative_path: config/proxima.urdf.xacro
+  srdf:
+    relative_path: config/proxima.srdf
+  package_settings:
+    author_name: Klaudia Niedziałkowska
+    author_email: klaudianiedzi@gmail.com
+    generated_timestamp: 1795807570

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="proxima_base">
 
+  <xacro:arg name="use_mock_hardware" default="true"/>
+
   <!-- Mesh filenames -->
   <xacro:property name="mesh_platform" value="package://proxima_description/meshes/proxima/platform.stl"/>
   <xacro:property name="mesh_platform_collision" value="package://proxima_description/meshes/proxima/platform_collision.stl"/>
@@ -105,5 +107,38 @@
   <xacro:wheel prefix="front_left" xyz="0.48 0.345 0.03" rpy="0 0 0" mirror="false"/>
   <xacro:wheel prefix="back_right" xyz="-0.48 -0.345 0.03" rpy="0 0 0" mirror="true"/>
   <xacro:wheel prefix="back_left" xyz="-0.48 0.345 0.03" rpy="0 0 0" mirror="false"/>
+  
+  
+  <xacro:macro name="swerve_joint_interfaces" params="prefix">
+    <joint name="${prefix}_swerve_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="${prefix}_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="ProximaSwerve" type="system">
+    <hardware>
+      <xacro:if value="$(arg use_mock_hardware)">
+        <plugin>mock_components/GenericSystem</plugin>
+        <param name="calculate_dynamics">true</param>
+      </xacro:if>
+
+      <xacro:unless value="$(arg use_mock_hardware)">
+        <plugin>proxima_swerve_hardware/ProximaSwerveSystem</plugin>
+      </xacro:unless>
+    </hardware>
+
+    <xacro:swerve_joint_interfaces prefix="front_right"/>
+    <xacro:swerve_joint_interfaces prefix="front_left"/>
+    <xacro:swerve_joint_interfaces prefix="back_right"/>
+    <xacro:swerve_joint_interfaces prefix="back_left"/>
+  </ros2_control>
 
 </robot>

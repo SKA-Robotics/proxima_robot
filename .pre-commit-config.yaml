@@ -1,3 +1,8 @@
+exclude: ^proxima_manip/proxima_manip_firmware/
+
+ci:
+  autoupdate_schedule: quarterly
+
 default_install_hook_types: [pre-push]
 default_stages: [pre-commit, pre-push]
 

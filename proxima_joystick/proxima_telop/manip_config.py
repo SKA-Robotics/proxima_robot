@@ -22,7 +22,7 @@ class ManipConfig:
 
     # Robot params
     robot_joint_names: List[str] = [
-        "joint0", "joint1", "joint2", "joint3", "joint4", "joint5"
+        "joint1", "joint2", "joint3", "joint4", "joint5", "joint6"
     ]
     base_frame_id: str = "base_link"
     ee_frame_id: str = "link6"

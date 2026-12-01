@@ -53,8 +53,8 @@ class RosCommandSender(Node):
 
         if position == self._last_gripper_position:
             return
-        if not self.gripper_client.server_is_ready():
-            return
+        #if not self.gripper_client.server_is_ready():
+        #    return
         self._last_gripper_position = position
 
         goal = GripperCommand.Goal()

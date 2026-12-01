@@ -127,7 +127,7 @@ class JoystickControl(Node):
             self.Axis.ANGULAR_X: input["left_stick_horizontal"],
             self.Axis.ANGULAR_Y: max_abs(input["left_stick_vertical"], input["right_stick_vertical"]),
             self.Axis.ANGULAR_Z: -input["right_stick_horizontal"],
-            # self.Axis.GRIPPER: max_abs(input["left_trigger"], input["right_trigger"]),
+            #self.Axis.GRIPPER: max_abs(input["left_trigger"], input["right_trigger"]),
             self.Axis.GRIPPER_OPEN: input["right_trigger"],
             self.Axis.GRIPPER_CLOSE: input["left_trigger"],
             self.Axis.JOINT_1: -input["left_stick_horizontal"],
@@ -136,9 +136,9 @@ class JoystickControl(Node):
             self.Axis.JOINT_4: input["right_stick_horizontal"],
             self.Axis.JOINT_5: -input["left_stick_vertical"],
             self.Axis.JOINT_6: input["left_stick_horizontal"],
-            self.Axis.DRIVE_VX: -input["right_stick_vertical"],
-            self.Axis.DRIVE_VY: -input["left_stick_horizontal"],
-            self.Axis.DRIVE_WZ: -input["right_stick_horizontal"]
+            self.Axis.DRIVE_VX: input["right_stick_vertical"],
+            self.Axis.DRIVE_VY: input["right_stick_horizontal"],
+            self.Axis.DRIVE_WZ: input["left_stick_horizontal"]
         }
 
     def _process_buttons(self, input: Dict[str, float]) -> Dict[Button, bool]:

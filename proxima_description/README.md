@@ -8,7 +8,7 @@ collision meshes, and inertial parameters.
 | Directory          | Contents |
 |--------------------|----------|
 | [robots](robots)   | Top-level `.xacro` files, the entry points passed to `xacro`. The rover model is `proxima.urdf.xacro`. |
-| [urdf](urdf)       | Macros and component descriptions (base, manipulators, cameras) included by the top-level files. |
+| [urdf](urdf)       | Macros and component descriptions included by the top-level files: `manipulators/`, `mobile_bases/`, `oak-d-sr/`. |
 | [meshes](meshes)   | Visual and collision meshes (`.stl`). |
 | [config](config)   | Mechanical dimensions, inertial parameters and RViz configuration. |
 | [launch](launch)   | Launch files. |
@@ -25,8 +25,7 @@ collision meshes, and inertial parameters.
 ## Building
 
 ```bash
-cd ~/proxima
-rosdep install --from-paths src/proxima_common/proxima_description --ignore-src -y
+rosdep install --from-paths src/proxima_robot/proxima_description --ignore-src -y
 colcon build --symlink-install --packages-select proxima_description
 source install/setup.bash
 ```
@@ -49,24 +48,6 @@ ros2 launch proxima_description proxima_description.launch.py manipulator:=6DOF 
 |--------------------|---------|
 | `manipulator`      | `none`  |
 | `manipulator_only` | `false` |
-
-### `display.launch.py`
-
-Visualizes the model in RViz. Starts `robot_state_publisher`, `joint_state_publisher_gui`
-(sliders for moving the joints) and RViz with `config/manip_visualization.rviz`.
-
-```bash
-ros2 launch proxima_description display.launch.py
-ros2 launch proxima_description display.launch.py manipulator:=6DOF
-ros2 launch proxima_description display.launch.py manipulator:=6DOF manipulator_only:=true
-ros2 launch proxima_description display.launch.py rviz_config:=/path/to/config.rviz
-```
-
-| Argument           | Default |
-|--------------------|---------|
-| `manipulator`      | `none`  |
-| `manipulator_only` | `false` |
-| `rviz_config`      | `config/manip_visualization.rviz` |
 
 ## Validating the model
 

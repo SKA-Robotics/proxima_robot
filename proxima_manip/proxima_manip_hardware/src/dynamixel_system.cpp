@@ -76,5 +76,4 @@ hardware_interface::return_type DynamixelSystem::write(
 
 #include "pluginlib/class_list_macros.hpp"
 
-PLUGINLIB_EXPORT_CLASS(
-  proxima_manip_hardware::DynamixelSystem, hardware_interface::SystemInterface)
+PLUGINLIB_EXPORT_CLASS(proxima_manip_hardware::DynamixelSystem, hardware_interface::SystemInterface)

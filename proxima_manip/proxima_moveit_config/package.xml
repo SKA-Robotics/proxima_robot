@@ -29,7 +29,7 @@
   <exec_depend>joint_trajectory_controller</exec_depend>
   <exec_depend>parallel_gripper_controller</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
-  <!-- Gazebo sim only (not used): gz_ros2_control -->
+
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>moveit_configs_utils</exec_depend>
   <exec_depend>moveit_ros_visualization</exec_depend>
@@ -40,9 +40,8 @@
   <exec_depend>rviz_common</exec_depend>
   <exec_depend>rviz_default_plugins</exec_depend>
   <exec_depend>proxima_description</exec_depend>
-  <exec_depend>proxima_manip_controller</exec_depend>
+  <exec_depend>proxima_manip_hardware</exec_depend>
   <exec_depend>warehouse_ros_mongo</exec_depend>
-
 
   <export>
       <build_type>ament_cmake</build_type>

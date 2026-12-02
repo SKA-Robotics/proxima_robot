@@ -3,11 +3,10 @@
     <xacro:macro name="proxima_ros2_control" params="name initial_positions_file ros2_control_hardware_type">
     <xacro:property name="initial_positions" value="${xacro.load_yaml(initial_positions_file)['initial_positions']}"/>
 
-        <!-- Moteus (joints 1-3) -->
         <ros2_control name="${name}_moteus" type="system">
             <hardware>
                 <xacro:if value="${ros2_control_hardware_type in ['moteus', 'real']}">
-                    <plugin>proxima_manip_controller/MoteusSystem</plugin>
+                    <plugin>proxima_manip_hardware/MoteusSystem</plugin>
                 </xacro:if>
                 <xacro:unless value="${ros2_control_hardware_type in ['moteus', 'real']}">
                     <plugin>mock_components/GenericSystem</plugin>
@@ -39,12 +38,11 @@
             </joint>
         </ros2_control>
 
-        <!-- Dynamixels -->
         <ros2_control name="${name}_dynamixel" type="system">
             <hardware>
                 <xacro:if value="${ros2_control_hardware_type == 'real'}">
-                    <plugin>proxima_manip_controller/DynamixelSystem</plugin>
-                    <param name="port_name">can0</param> 
+                    <plugin>proxima_manip_hardware/DynamixelSystem</plugin>
+                    <param name="port_name">can0</param>
                 </xacro:if>
                 <xacro:unless value="${ros2_control_hardware_type == 'real'}">
                     <plugin>mock_components/GenericSystem</plugin>

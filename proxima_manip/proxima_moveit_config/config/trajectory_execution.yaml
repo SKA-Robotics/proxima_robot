@@ -1,4 +1,3 @@
-# Parameters for move_group trajectory execution manager
 trajectory_execution:
   allowed_execution_duration_scaling: 5.0
   allowed_goal_duration_margin: 10.0

@@ -5,12 +5,9 @@
     <xacro:arg name="manipulator" default="6DOF" />
     <xacro:arg name="manipulator_only" default="true" />
 
-    <!-- Import proxima urdf file -->
     <xacro:include filename="$(find proxima_description)/robots/proxima.urdf.xacro" />
 
-    <!-- Import control_xacro -->
     <xacro:include filename="proxima.ros2_control.xacro" />
-
 
     <xacro:proxima_ros2_control name="ProximaArm" initial_positions_file="$(arg initial_positions_file)" ros2_control_hardware_type="$(arg ros2_control_hardware_type)"/>
 

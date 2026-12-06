@@ -5,4 +5,8 @@
     base_class_type="controller_interface::ControllerInterface">
     <description>Proxima swerve drive controller.</description>
   </class>
+<<<<<<< HEAD
 </library>
+=======
+</library>
+>>>>>>> ec542ab (proxima_swerve_controller Piotrka z brancha swerve, przeniesiony do proxima_base)

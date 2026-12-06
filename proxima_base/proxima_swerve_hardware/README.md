@@ -22,6 +22,7 @@ motor per joint in `<ros2_control>`. Which modules are included is set in
 | [proxima_swerve_hardware.xml](proxima_swerve_hardware.xml) | Plugin description for pluginlib. |
 | [testing](testing) | Launch file, URDF, controller config and slider GUI for testing the hardware interface on its own. See [testing/README.md](testing/README.md). |
 | [test](test) | `colcon test`: checks the generated `<ros2_control>` block. |
+| [udev](udev) | udev rule giving non-root users USB access to the CANdle. |
 
 The robot-specific files are in `proxima_description`:
 
@@ -47,13 +48,13 @@ Modules not listed in the file are left out of `<ros2_control>`. To find the CAN
 
 ### Macro arguments: `proxima_base_ros2_control`
 
-| Argument            | Default | Description |
-|---------------------|---------|-------------|
-| `name`              |         | Name of the ros2_control component. |
-| `use_mock_hardware` |         | `true`: `mock_components/GenericSystem` instead of the drives. |
-| `modules`           |         | Contents of `swerve_modules.yaml`, loaded with `xacro.load_yaml`. |
-| `candle_serial`     | `''`    | CANdle serial number (`candletool candle discover`). Empty: the first CANdle found. |
-| `can_datarate`      | `2M`    | `1M`, `2M`, `5M` or `8M`. Must match the datarate configured in the drives. |
+| Argument            | Description |
+|---------------------|-------------|
+| `name`              | Name of the ros2_control component. |
+| `use_mock_hardware` | `true`: `mock_components/GenericSystem` instead of the drives. |
+| `modules`           | Contents of `swerve_modules.yaml`, loaded with `xacro.load_yaml`. |
+| `candle_serial`     | CANdle serial number (`candletool candle discover`). Empty: the first CANdle found. |
+| `can_datarate`      | `1M`, `2M`, `5M` or `8M`. Must match the datarate configured in the drives. |
 
 Gear ratio, steering zero, limits and the CAN watchdog are not set in this package. They are part
 of each drive's own configuration (candletool). The drives report radians at the output.
@@ -87,25 +88,13 @@ colcon build --packages-select proxima_swerve_hardware \
   --cmake-args -DFETCHCONTENT_SOURCE_DIR_CANDLESDK=/path/to/CANdle-SDK
 ```
 
-USB access to the CANdle requires the udev rule that the candletool `.deb` installs. See
-[testing/README.md](testing/README.md).
+USB access to the CANdle requires the udev rule [udev/99-candle.rules](udev/99-candle.rules).
+candletool is not needed, but if it is installed, its `.deb` has already added the same rule. To
+install the rule, see [testing/README.md](testing/README.md).
 
 ## Using it in a robot description
 
-Include the base geometry and the macro:
-
-```xml
-<xacro:include filename="$(find proxima_description)/urdf/mobile_bases/proxima_base.urdf.xacro"/>
-<xacro:include filename="$(find proxima_description)/urdf/mobile_bases/proxima_base.ros2_control.xacro"/>
-
-<xacro:proxima_base_ros2_control
-  name="ProximaSwerveSystem"
-  use_mock_hardware="$(arg use_mock_hardware)"
-  modules="${xacro.load_yaml('$(find proxima_description)/config/swerve_modules.yaml')}"/>
-```
-
-Both files are needed because ros2_control rejects `<ros2_control>` joints that are not in the
-URDF. For a complete example, see [testing/urdf/swerve_test.urdf.xacro](testing/urdf/swerve_test.urdf.xacro).
+See [testing/urdf/swerve_test.urdf.xacro](testing/urdf/swerve_test.urdf.xacro).
 
 ## Testing
 
@@ -115,11 +104,3 @@ To launch the test setup, see [testing/README.md](testing/README.md). To run the
 colcon test --packages-select proxima_swerve_hardware
 colcon test-result --verbose
 ```
-
-## Known limitations
-
-- USB transfers are synchronous, with two round trips per drive per cycle. With all 8 drives
-  connected, watch for controller_manager overrun warnings. If they appear, the fix is candlelib's
-  asynchronous register API.
-- The plugin does not monitor drive status (faults, or a drive disabled by its watchdog). It detects
-  a drive that stops responding, but not one that disabled itself.

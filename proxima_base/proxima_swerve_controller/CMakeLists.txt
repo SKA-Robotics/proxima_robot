@@ -16,7 +16,7 @@ find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 
 install(
-  DIRECTORY launch config
+  DIRECTORY testing
   DESTINATION share/${PROJECT_NAME}
 )
 add_library(${PROJECT_NAME} SHARED

@@ -1,0 +1,7 @@
+<library path="proxima_swerve_hardware">
+  <class name="proxima_swerve_hardware/MabSystem"
+         type="proxima_swerve_hardware::MabSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>ros2_control hardware interface for MAB Robotics MD drives connected through a CANdle.</description>
+  </class>
+</library>

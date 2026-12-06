@@ -1,0 +1,8 @@
+<library path="proxima_swerve_controller">
+  <class
+    name="proxima_swerve_controller/ProximaSwerveController"
+    type="proxima_swerve_controller::ProximaSwerveController"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>Proxima swerve drive controller.</description>
+  </class>
+</library>

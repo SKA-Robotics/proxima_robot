@@ -1,11 +1,11 @@
 #include "proxima_swerve_controller/proxima_swerve_controller.hpp"
 
-#include "pluginlib/class_list_macros.hpp"
-
 #include <algorithm>
-#include <cmath>
 #include <array>
+#include <cmath>
 #include <cstddef>
+
+#include "pluginlib/class_list_macros.hpp"
 
 namespace proxima_swerve_controller
 {
@@ -16,39 +16,33 @@ namespace
 constexpr double wheel_radius = 0.12;
 
 constexpr std::array<std::array<double, 2>, 4> wheel_positions = {{
-  {{0.48, -0.345}},  // front_right
-  {{0.48,  0.345}},  // front_left
-  {{-0.48, -0.345}}, // back_right
-  {{-0.48,  0.345}}, // back_left
+  {{0.48, -0.345}},   // front_right
+  {{0.48, 0.345}},    // front_left
+  {{-0.48, -0.345}},  // back_right
+  {{-0.48, 0.345}},   // back_left
 }};
 
 constexpr double pi = 3.14159265358979323846;
 
-}
+}  // namespace
 
 controller_interface::CallbackReturn ProximaSwerveController::on_init()
 {
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-controller_interface::CallbackReturn
-ProximaSwerveController::on_configure(
+controller_interface::CallbackReturn ProximaSwerveController::on_configure(
   const rclcpp_lifecycle::State &)
 {
-  cmd_vel_subscription_ =
-    get_node()->create_subscription<geometry_msgs::msg::Twist>(
-      "~/cmd_vel",
-      rclcpp::QoS(10),
-      [this](const geometry_msgs::msg::Twist::SharedPtr message)
-      {
-        cmd_vel_buffer_.writeFromNonRT(*message);
-      });
+  cmd_vel_subscription_ = get_node()->create_subscription<geometry_msgs::msg::Twist>(
+    "~/cmd_vel", rclcpp::QoS(10), [this](const geometry_msgs::msg::Twist::SharedPtr message) {
+      cmd_vel_buffer_.writeFromNonRT(*message);
+    });
 
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-controller_interface::CallbackReturn
-ProximaSwerveController::on_activate(
+controller_interface::CallbackReturn ProximaSwerveController::on_activate(
   const rclcpp_lifecycle::State &)
 {
   for (auto & interface : command_interfaces_) {
@@ -60,8 +54,7 @@ ProximaSwerveController::on_activate(
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-controller_interface::CallbackReturn
-ProximaSwerveController::on_deactivate(
+controller_interface::CallbackReturn ProximaSwerveController::on_deactivate(
   const rclcpp_lifecycle::State &)
 {
   return controller_interface::CallbackReturn::SUCCESS;
@@ -82,22 +75,17 @@ ProximaSwerveController::command_interface_configuration() const
       "front_left_wheel_joint/velocity",
       "back_right_wheel_joint/velocity",
       "back_left_wheel_joint/velocity",
-    }
-  };
+    }};
 }
 
 controller_interface::InterfaceConfiguration
 ProximaSwerveController::state_interface_configuration() const
 {
-  return {
-    controller_interface::interface_configuration_type::NONE,
-    {}
-  };
+  return {controller_interface::interface_configuration_type::NONE, {}};
 }
 
 controller_interface::return_type ProximaSwerveController::update(
-  const rclcpp::Time &,
-  const rclcpp::Duration &)
+  const rclcpp::Time &, const rclcpp::Duration &)
 {
   const auto * command = cmd_vel_buffer_.readFromRT();
   if (command == nullptr) {
@@ -140,5 +128,4 @@ controller_interface::return_type ProximaSwerveController::update(
 }  // namespace proxima_swerve_controller
 
 PLUGINLIB_EXPORT_CLASS(
-  proxima_swerve_controller::ProximaSwerveController,
-  controller_interface::ControllerInterface)
+  proxima_swerve_controller::ProximaSwerveController, controller_interface::ControllerInterface)

@@ -5,7 +5,6 @@ from launch.substitutions import Command, FindExecutable, LaunchConfiguration, P
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
-from launch_ros.actions import Node
 
 
 def generate_launch_description():
@@ -13,26 +12,34 @@ def generate_launch_description():
 
     robot_description = {
         'robot_description': ParameterValue(
-            Command([
-                PathJoinSubstitution([FindExecutable(name='xacro')]),
-                ' ',
-                PathJoinSubstitution([
-                    FindPackageShare('proxima_description'),
-                    'robots',
-                    'proxima.urdf.xacro',
-                ]),
-                ' use_mock_hardware:=',
-                use_mock_hardware,
-            ]),
+            Command(
+                [
+                    PathJoinSubstitution([FindExecutable(name='xacro')]),
+                    ' ',
+                    PathJoinSubstitution(
+                        [
+                            FindPackageShare('proxima_swerve_controller'),
+                            'testing',
+                            'urdf',
+                            'swerve_controller_test.urdf.xacro',
+                        ]
+                    ),
+                    ' use_mock_hardware:=',
+                    use_mock_hardware,
+                ]
+            ),
             value_type=str,
         )
     }
 
-    controller_config = PathJoinSubstitution([
-        FindPackageShare('proxima_swerve_controller'),
-        'config',
-        'controllers.yaml',
-    ])
+    controller_config = PathJoinSubstitution(
+        [
+            FindPackageShare('proxima_swerve_controller'),
+            'testing',
+            'config',
+            'swerve_controller_test_controllers.yaml',
+        ]
+    )
 
     robot_state_publisher = Node(
         package='robot_state_publisher',
@@ -83,22 +90,21 @@ def generate_launch_description():
         ],
     )
 
-    
-    return LaunchDescription([
-        DeclareLaunchArgument(
-            'use_mock_hardware',
-            default_value='true',
-        ),
-
-        robot_state_publisher,
-        control_node,
-        joint_state_broadcaster_spawner,
-        robot_steering,
-
-        RegisterEventHandler(
-            OnProcessExit(
-                target_action=joint_state_broadcaster_spawner,
-                on_exit=[swerve_controller_spawner],
-            )
-        ),
-    ])
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument(
+                'use_mock_hardware',
+                default_value='true',
+            ),
+            robot_state_publisher,
+            control_node,
+            joint_state_broadcaster_spawner,
+            robot_steering,
+            RegisterEventHandler(
+                OnProcessExit(
+                    target_action=joint_state_broadcaster_spawner,
+                    on_exit=[swerve_controller_spawner],
+                )
+            ),
+        ]
+    )

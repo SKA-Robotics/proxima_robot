@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<!--
+  Interfaces:
+    swerve (swerve_joint):   command position, state position + velocity
+    wheel (wheel_joint):     command velocity, state position + velocity
+    manipulator (joint_1..6):     command position, state position + velocity
+    gripper (joint_gripper_*): command position, state position + velocity
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="proxima_hardware" params="sim">
+    <hardware>
+      <xacro:if value="${sim}">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="${sim}">
+        <plugin>mock_components/GenericSystem</plugin>
+        <param name="calculate_dynamics">false</param>
+      </xacro:unless>
+    </hardware>
+  </xacro:macro>
+
+  <xacro:macro name="position_joint" params="name">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="velocity_joint" params="name">
+    <joint name="${name}">
+      <command_interface name="velocity"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="proxima_base_ros2_control" params="sim">
+    <ros2_control name="ProximaBase" type="system">
+      <xacro:proxima_hardware sim="${sim}"/>
+      <xacro:position_joint name="front_left_swerve_joint"/>
+      <xacro:position_joint name="front_right_swerve_joint"/>
+      <xacro:position_joint name="back_left_swerve_joint"/>
+      <xacro:position_joint name="back_right_swerve_joint"/>
+      <xacro:velocity_joint name="front_left_wheel_joint"/>
+      <xacro:velocity_joint name="front_right_wheel_joint"/>
+      <xacro:velocity_joint name="back_left_wheel_joint"/>
+      <xacro:velocity_joint name="back_right_wheel_joint"/>
+    </ros2_control>
+  </xacro:macro>
+
+  <xacro:macro name="proxima_6dof_ros2_control" params="sim">
+    <ros2_control name="Proxima6DOF" type="system">
+      <xacro:proxima_hardware sim="${sim}"/>
+      <xacro:position_joint name="joint_1"/>
+      <xacro:position_joint name="joint_2"/>
+      <xacro:position_joint name="joint_3"/>
+      <xacro:position_joint name="joint_4"/>
+      <xacro:position_joint name="joint_5"/>
+      <xacro:position_joint name="joint_6"/>
+      <xacro:position_joint name="joint_gripper_left"/>
+      <xacro:position_joint name="joint_gripper_right"/>
+    </ros2_control>
+  </xacro:macro>
+
+  <!-- Gazebo plugin (only sim:=true) -->
+  <xacro:macro name="proxima_gazebo_ros2_control" params="controllers_yaml">
+    <gazebo>
+      <plugin filename="gz_ros2_control-system"
+              name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <xacro:if value="${controllers_yaml != ''}">
+          <parameters>${controllers_yaml}</parameters>
+        </xacro:if>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+</robot>

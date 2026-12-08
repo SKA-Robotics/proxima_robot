@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
+<xacro:include filename="$(find proxima_description)/urdf/inertial_macros.urdf.xacro"/>
 <xacro:macro name="oak-d-sr" params="prefix:=oak-d-sr fps:=15">
 
   <xacro:property name="sr_width" value="1280"/>
@@ -22,6 +23,7 @@
       </geometry>
       <origin xyz="-0.0038 0.0005 0.0004" rpy="0 0 0" />
     </collision>
+    <xacro:box_inertial mass="0.1" x="0.0253" y="0.056" z="0.036" xyz="-0.0038 0.0005 0.0004"/>
   </link>
 
   <link name="${prefix}_left_camera_optical"/>

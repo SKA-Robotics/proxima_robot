@@ -3,14 +3,22 @@
 
   <xacro:arg name="manipulator" default="none"/>
   <xacro:arg name="manipulator_only" default="false"/>
+  <!-- sim:=true - ros2_control przez gz_ros2_control (Gazebo) -->
+  <xacro:arg name="sim" default="false"/>
+  <!-- Konfiguracja kontrolerów dla plugina Gazebo (tylko sim:=true) -->
+  <xacro:arg name="controllers_yaml" default=""/>
 
   <xacro:property name="manipulator" value="$(arg manipulator)"/>
+  <xacro:property name="sim" value="$(arg sim)"/>
+
+  <xacro:include filename="$(find proxima_description)/urdf/proxima.ros2_control.xacro"/>
 
   <xacro:property name="manipulator_mount_xyz" value="0.16 0 0.525"/>
   <xacro:property name="manipulator_mount_rpy" value="0 0 0"/>
 
   <xacro:unless value="$(arg manipulator_only)">
     <xacro:include filename="$(find proxima_description)/urdf/proxima_base.urdf.xacro"/>
+    <xacro:proxima_base_ros2_control sim="${sim}"/>
   </xacro:unless>
 
   <xacro:if value="${manipulator == '6DOF'}">
@@ -18,6 +26,7 @@
     <xacro:include filename="$(find proxima_description)/urdf/manipulators/6DOF.urdf.xacro"/>
 
     <xacro:six_dof_arm_macro/>
+    <xacro:proxima_6dof_ros2_control sim="${sim}"/>
 
     <xacro:unless value="$(arg manipulator_only)">
       <joint name="base_to_manipulator_joint" type="fixed">
@@ -36,6 +45,10 @@
       </joint>
     </xacro:if>
 
+  </xacro:if>
+
+  <xacro:if value="${sim}">
+    <xacro:proxima_gazebo_ros2_control controllers_yaml="$(arg controllers_yaml)"/>
   </xacro:if>
 
 </robot>

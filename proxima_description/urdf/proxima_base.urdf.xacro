@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="proxima_base">
 
+  <xacro:include filename="$(find proxima_description)/urdf/inertial_macros.urdf.xacro"/>
+
+  <!-- Example inertial parameters (rough estimates, not measured) -->
+  <xacro:property name="platform_mass" value="40.0"/>
+  <xacro:property name="fork_mass" value="2.0"/>
+  <xacro:property name="wheel_mass" value="3.0"/>
+  <xacro:property name="wheel_radius" value="0.12"/>
+  <xacro:property name="wheel_width" value="0.12"/>
+
   <!-- Mesh filenames -->
   <xacro:property name="mesh_platform" value="package://proxima_description/meshes/proxima/platform.stl"/>
   <xacro:property name="mesh_platform_collision" value="package://proxima_description/meshes/proxima/platform_collision.stl"/>
@@ -34,6 +43,8 @@
         <mesh filename="${mesh_platform_collision}" scale="1 1 1"/>
       </geometry>
     </collision>
+
+    <xacro:box_inertial mass="${platform_mass}" x="1.12" y="0.86" z="0.25" xyz="0 0 0.12"/>
   </link>
 
   <joint name="base_to_platform_joint" type="fixed">
@@ -65,13 +76,15 @@
           <mesh filename="${mesh_fork}" scale="1 1 1"/>
         </geometry>
       </collision>
+
+      <xacro:box_inertial mass="${fork_mass}" x="0.15" y="0.18" z="0.26" xyz="0 0 -0.12"/>
     </link>
 
     <link name="${prefix}_wheel_link">
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
-          <cylinder radius="0.12" length="0.12"/>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
         </geometry>
         <material name="proxima_color"/>
       </visual>
@@ -79,9 +92,11 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
-          <cylinder radius="0.12" length="0.12"/>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
         </geometry>
       </collision>
+
+      <xacro:cylinder_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
     </link>
 
     <joint name="${prefix}_swerve_joint" type="revolute">

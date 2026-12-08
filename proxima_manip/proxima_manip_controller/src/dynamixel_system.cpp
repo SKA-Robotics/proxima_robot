@@ -44,6 +44,7 @@ hardware_interface::CallbackReturn DynamixelSystem::on_init(
     {
       new_joint.servo_id = std::stoi(joint.parameters.at("servo_id"));
       new_joint.model = joint.parameters.at("model");
+      
     }
     catch (const std::exception& e){
       RCLCPP_ERROR(rclcpp::get_logger("DynamixelSystem"), "no parameter 'servo_id' for joint %s, or model", joint.name.c_str());
@@ -201,6 +202,11 @@ hardware_interface::return_type DynamixelSystem::read(
     int node_id = frame.can_id >> 5;                 //usuniecie ostatmich 5 bitow
     int msg_id  = frame.can_id & 0x1F;              //czytanie wszystkich ramek
 
+    RCLCPP_INFO_ONCE(
+    rclcpp::get_logger("cos"),
+    "ramka przyszla",
+    frame.can_id, node_id, msg_id, frame.can_dlc);
+
     if (msg_id != MSG_AXIS_REPORT || frame.can_dlc < 8) {
       continue;
     }
@@ -237,8 +243,18 @@ hardware_interface::return_type DynamixelSystem::write(
 
     float pos_rot = static_cast<float>(joint.command_position / (2.0 * M_PI));
 
+    // RCLCPP_INFO(
+    //     rclcpp::get_logger("DynamixelSystem"), 
+    //     "JOINT: %s ; POS : %f",
+    //     joint.joint_name.c_str(), pos_rot);
+
     uint8_t bytes[4];
     std::memcpy(bytes, &pos_rot, sizeof(float));
+
+    // RCLCPP_INFO(
+    //     rclcpp::get_logger("DynamixelSystem"), 
+    //     "JOINT: %s ; POS : %f ; 0 : %02x ; 1 : %02x ; 2 : %02x; 3: %02x",
+    //     joint.joint_name.c_str(), pos_rot, bytes[0], bytes[1], bytes[2], bytes[3]);
 
     if (joint.servo_id == 0x2c) {
       frame.can_id = (0x2c << 5);
@@ -255,7 +271,15 @@ hardware_interface::return_type DynamixelSystem::write(
       frame.data[2] = bytes[2];
       frame.data[3] = bytes[1];
       frame.data[4] = bytes[0];
+
+
+      // RCLCPP_INFO(
+      //   rclcpp::get_logger("DynamixelSystem"), 
+      //   "JOINT: %s ; CANID : %02x; CANDLC : %i ; data[0] : %02x",
+      //   joint.joint_name.c_str(), frame.can_id, frame.can_dlc, frame.data[0]);
     }
+
+
 
     if (::write(can_socket_, &frame, sizeof(frame)) != sizeof(frame)) {
       RCLCPP_WARN(

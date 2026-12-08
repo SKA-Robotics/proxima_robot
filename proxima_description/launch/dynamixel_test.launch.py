@@ -49,10 +49,16 @@ def generate_launch_description():
         arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
     )
 
-    forward_position_controller_spawner = Node(
+    joint_trajectory_controller_spawner = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['forward_position_controller', '--controller-manager', '/controller_manager'],
+        arguments=['joint_trajectory_controller', '--controller-manager', '/controller_manager'],
+    )
+
+    gripper_action_controller_spawner = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['gripper_action_controller', '--controller-manager', '/controller_manager'],
     )
 
     return LaunchDescription([
@@ -60,5 +66,6 @@ def generate_launch_description():
         robot_state_pub_node,
         control_node,
         joint_state_broadcaster_spawner,
-        forward_position_controller_spawner,
+        joint_trajectory_controller_spawner,
+        gripper_action_controller_spawner
     ])

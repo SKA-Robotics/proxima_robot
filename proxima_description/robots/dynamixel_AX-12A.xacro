@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:macro name="dynamixel_AX-12A" params="name parent xyz rpy:='0 0 0'">
+    <xacro:macro name="dynamixel_AX-12A" params="name parent xyz rpy:='0 0 0' lower upper">
         
         <xacro:property name="dxl_mass" value="0.0546"/>
         <xacro:property name="dxl_width" value="0.032"/>
@@ -43,7 +43,7 @@
             <child link="${name}_output"/>
             <origin xyz="0 0 ${dxl_length}" rpy="0 0 0"/>
             <!-- Limity -->
-            <limit lower="-2.617" upper="2.617" effort="1.5" velocity="6.17"/>
+            <limit lower="${lower}" upper="${upper}" effort="1.5" velocity="6.17"/>
             <axis xyz="0 0 1"/>
         </joint>
 

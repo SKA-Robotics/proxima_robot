@@ -24,6 +24,7 @@ struct DynamixelJoint
   double state_velocity = 0.0;
   std::string joint_name;
   std::string model;
+};
 
 class DynamixelSystem : public hardware_interface::SystemInterface
 {
@@ -62,7 +63,6 @@ private:
   int can_socket_ = -1;
   std::string port_name_; //
   std::vector<DynamixelJoint> joints_;
-  int baud_rate_;
 
 };
 

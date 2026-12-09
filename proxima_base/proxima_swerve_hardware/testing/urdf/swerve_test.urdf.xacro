@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Robot testowy bazy jezdnej swerve: geometria z proxima_base.urdf.xacro + blok ros2_control
+  dla napędów MAB. Moduły i CAN ID pochodzą z proxima_description/config/swerve_modules.yaml.
+
+  Przykłady:
+    xacro swerve_test.urdf.xacro                              # prawdziwe napędy
+    xacro swerve_test.urdf.xacro use_mock_hardware:=true      # bez sprzętu
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="proxima_swerve_test">
+
+  <xacro:arg name="use_mock_hardware" default="false"/>
+  <xacro:arg name="candle_serial" default=""/>
+  <xacro:arg name="can_datarate" default="2M"/>
+  <xacro:arg name="modules_file" default="$(find proxima_description)/config/swerve_modules.yaml"/>
+
+  <xacro:include filename="$(find proxima_description)/urdf/mobile_bases/proxima_base.urdf.xacro"/>
+  <xacro:include filename="$(find proxima_description)/urdf/mobile_bases/proxima_base.ros2_control.xacro"/>
+
+  <xacro:proxima_base_ros2_control
+    name="ProximaSwerveSystem"
+    use_mock_hardware="$(arg use_mock_hardware)"
+    modules="${xacro.load_yaml('$(arg modules_file)')}"
+    candle_serial="$(arg candle_serial)"
+    can_datarate="$(arg can_datarate)"/>
+
+</robot>

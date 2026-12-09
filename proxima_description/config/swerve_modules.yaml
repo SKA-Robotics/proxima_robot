@@ -1,0 +1,26 @@
+# Napędy MAB modułów swerve - JEDYNE miejsce, gdzie wpisuje się CAN ID.
+#
+# Każdy wpis to jeden moduł z proxima_base.urdf.xacro:
+#   steer_can_id -> <moduł>_swerve_joint  (MD20, command: position)
+#   drive_can_id -> <moduł>_wheel_joint   (MD80, command: velocity)
+# Moduł, którego tu nie ma, nie trafia do <ros2_control> - hardware interface go nie inicjalizuje.
+#
+# CAN ID odczytaj przez: candletool md discover   (liczby dziesiętne)
+# Opcjonalnie: steer_direction / drive_direction: -1 odwraca kierunek (domyślnie 1).
+
+front_left:
+  steer_can_id: 318
+  drive_can_id: 566
+
+front_right:
+  steer_can_id: 316
+  drive_can_id: 321
+
+back_right:
+  steer_can_id: 317
+  drive_can_id: 320
+
+back_left:
+  steer_can_id: 319
+  drive_can_id: 567
+

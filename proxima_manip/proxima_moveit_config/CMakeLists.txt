@@ -14,3 +14,6 @@ endif()
 
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
 install(FILES .setup_assistant DESTINATION share/${PROJECT_NAME})
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/scripts/servo_mode_switcher.py")
+  install(PROGRAMS scripts/servo_mode_switcher.py DESTINATION lib/${PROJECT_NAME})
+endif()

@@ -42,6 +42,12 @@
   <exec_depend>proxima_description</exec_depend>
   <exec_depend>proxima_manip_hardware</exec_depend>
   <exec_depend>warehouse_ros_mongo</exec_depend>
+  <exec_depend>moveit_servo</exec_depend>
+  <exec_depend>joy</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>moveit_msgs</exec_depend>
+  <exec_depend>control_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
 
   <export>
       <build_type>ament_cmake</build_type>

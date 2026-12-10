@@ -1,7 +1,7 @@
 import os
 
 import yaml
-from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
@@ -68,20 +68,7 @@ def launch_setup(context):
         }],
     )
 
-    mode_switcher = Node(
-        package="proxima_moveit_config",
-        executable="servo_mode_switcher.py",
-        name="servo_mode_switcher",
-        output="screen",
-    )
-
-    nodes = [servo_node, joy_node, joystick_control]
-    switcher_path = os.path.join(
-        get_package_prefix("proxima_moveit_config"), "lib", "proxima_moveit_config", "servo_mode_switcher.py"
-    )
-    if os.path.exists(switcher_path):
-        nodes.append(mode_switcher)
-    return nodes
+    return [servo_node, joy_node, joystick_control]
 
 
 def generate_launch_description():

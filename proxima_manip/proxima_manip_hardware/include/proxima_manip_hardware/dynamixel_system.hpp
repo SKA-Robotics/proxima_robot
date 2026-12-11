@@ -1,7 +1,6 @@
 #ifndef PROXIMA_MANIP_HARDWARE__DYNAMIXEL_SYSTEM_HPP_
 #define PROXIMA_MANIP_HARDWARE__DYNAMIXEL_SYSTEM_HPP_
 
-#include <limits>
 #include <string>
 #include <vector>
 
@@ -14,20 +13,8 @@
 #include "rclcpp_lifecycle/state.hpp"
 
 
-namespace proxima_manip_hardware
+namespace proxima_manip_controller
 {
-
-struct DynamixelJoint
-{
-  int servo_id = -1;
-  // NaN = brak komendy -> write() nic nie wysyła (żeby serwo nie skoczyło do 0 na starcie)
-  double command_position = std::numeric_limits<double>::quiet_NaN();
-  double state_position = 0.0; 
-  double state_velocity = 0.0;
-  bool got_report = false;
-  std::string joint_name;
-  std::string model;
-};
 
 class DynamixelSystem : public hardware_interface::SystemInterface
 {
@@ -61,15 +48,6 @@ public:
 
   hardware_interface::return_type write(
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
-
-private:
-  int can_socket_ = -1;
-  std::string port_name_; //
-  std::vector<DynamixelJoint> joints_;
-
-  // czyta wszystkie ramki z CAN-a i aktualizuje stan jointów
-  void read_frames();
-
 };
 
 }  // namespace proxima_manip_hardware

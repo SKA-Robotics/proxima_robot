@@ -1,6 +1,10 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+<<<<<<< HEAD
     <xacro:macro name="dynamixel_MX-106T" params="name parent xyz rpy:='0 0 0'">
+=======
+    <xacro:macro name="dynamixel_MX-106T" params="name parent xyz rpy:='0 0 0' lower upper ">
+>>>>>>> origin/dynamixel-test
         
         <xacro:property name="dxl_mass" value="0.0546"/>
         <xacro:property name="dxl_width" value="0.032"/>
@@ -41,7 +45,11 @@
             <parent link="${name}_housing"/>
             <child link="${name}_output"/>
             <origin xyz="0 0 ${dxl_length}" rpy="0 0 0"/>
+<<<<<<< HEAD
             <limit lower="-2.617" upper="2.617" effort="1.5" velocity="6.17"/>
+=======
+            <limit lower="${lower}" upper="${upper}" effort="1.5" velocity="6.17"/>
+>>>>>>> origin/dynamixel-test
             <axis xyz="0 0 1"/>
         </joint>
 

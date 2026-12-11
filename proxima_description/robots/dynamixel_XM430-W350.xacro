@@ -1,10 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-<<<<<<< HEAD
-    <xacro:macro name="dynamixel_XM430-W350" params="name parent xyz rpy:='0 0 0'">
-=======
     <xacro:macro name="dynamixel_XM430-W350" params="name parent xyz rpy:='0 0 0' lower upper">
->>>>>>> origin/dynamixel-test
         
         <xacro:property name="dxl_mass" value="0.0546"/>
         <xacro:property name="dxl_width" value="0.032"/>

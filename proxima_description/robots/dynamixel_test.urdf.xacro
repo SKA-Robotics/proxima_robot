@@ -9,22 +9,6 @@
 
     <link name="base_link" />
 
-<<<<<<< HEAD
-    <xacro:dynamixel_AX-12A name="joint4" parent="base_link" xyz="0 0 0.05" rpy="0 0 0" />
-
-    <xacro:dynamixel_MX-106T name="joint5" parent="joint4_output" xyz="0 0 0.05" rpy="0 0 0" />
-
-    <xacro:dynamixel_MX-106T name="joint6" parent="joint5_output" xyz="0 0 0.05" rpy="0 0 0" />
-
-    <xacro:dynamixel_MX-106T name="joint_gripper" parent="joint6_output" xyz="0 0 0.05" rpy="0 0 0" />
-
-    <!-- ip link show -->
-    <xacro:dynamixel_system_control 
-        name="DynamixelTestSystem" 
-        port_name="can0"  
-        error_timeout_ms="100"
-        baud_rate="1000000" />
-=======
     <xacro:dynamixel_AX-12A name="joint4" parent="base_link" xyz="0 0 0.05" rpy="0 0 0" lower="-2.56" upper="2.56"/>
     <!--xacro:dynamixel_AX-12A name="joint4" parent="base_link" xyz="0 0 0.05" rpy="0 0 0" lower="-3.1" upper="2.56"-->
 
@@ -40,6 +24,5 @@
         name="DynamixelTestSystem" 
         port_name="can0"  
         error_timeout_ms="100"/>
->>>>>>> origin/dynamixel-test
 
 </robot>

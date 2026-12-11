@@ -49,12 +49,6 @@ def generate_launch_description():
         arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
     )
 
-<<<<<<< HEAD
-    forward_position_controller_spawner = Node(
-        package='controller_manager',
-        executable='spawner',
-        arguments=['forward_position_controller', '--controller-manager', '/controller_manager'],
-=======
     joint_trajectory_controller_spawner = Node(
         package='controller_manager',
         executable='spawner',
@@ -65,7 +59,6 @@ def generate_launch_description():
         package='controller_manager',
         executable='spawner',
         arguments=['gripper_action_controller', '--controller-manager', '/controller_manager'],
->>>>>>> origin/dynamixel-test
     )
 
     return LaunchDescription([
@@ -73,10 +66,6 @@ def generate_launch_description():
         robot_state_pub_node,
         control_node,
         joint_state_broadcaster_spawner,
-<<<<<<< HEAD
-        forward_position_controller_spawner,
-=======
         joint_trajectory_controller_spawner,
         gripper_action_controller_spawner
->>>>>>> origin/dynamixel-test
     ])

@@ -1,20 +1,11 @@
 controller_manager:
   ros__parameters:
     update_rate: 100
-<<<<<<< HEAD
-=======
     enforce_command_limits: true
->>>>>>> origin/dynamixel-test
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-<<<<<<< HEAD
-    forward_position_controller:
-      type: forward_command_controller/ForwardCommandController
-
-forward_position_controller:
-=======
     joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
@@ -22,16 +13,11 @@ forward_position_controller:
       type: parallel_gripper_action_controller/GripperActionController
 
 joint_trajectory_controller:
->>>>>>> origin/dynamixel-test
   ros__parameters:
     joints:
       - joint4
       - joint5
       - joint6
-<<<<<<< HEAD
-      - joint_gripper
-    interface_name: position
-=======
     command_interfaces:
       - position
     state_interfaces:
@@ -47,4 +33,3 @@ gripper_action_controller:
     state_interfaces:
       - position
       - velocity
->>>>>>> origin/dynamixel-test

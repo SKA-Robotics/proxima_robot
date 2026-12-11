@@ -13,7 +13,7 @@
 #include "rclcpp_lifecycle/state.hpp"
 
 
-namespace proxima_manip_controller
+namespace proxima_manip_hardware
 {
 
 class DynamixelSystem : public hardware_interface::SystemInterface

@@ -25,7 +25,7 @@ manip_roboszpon_driver:
                 <xacro:unless value="$(arg use_mock_hardware)">
                     <param name="port_name">${port_name}</param>
                     <param name="error_timeout_ms">${error_timeout_ms}</param>
-                    <plugin>proxima_manip_controller/DynamixelSystem</plugin>
+                    <plugin>proxima_manip_hardware/DynamixelSystem</plugin>
                 </xacro:unless>
             </hardware>
 

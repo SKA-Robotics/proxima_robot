@@ -2,7 +2,9 @@
 
 W tym katalogu (`config/`, `launch/`, `urdf/`) są pliki `moteus_test*`: xacro, kontrolery i launch do testu samego hardware interface (3 × moteus, CAN ID 1–3).
 
-Stan kodu: `MoteusSystem` łączy się z moteusami i odczytuje pozycję, prędkość i moment. `write()` nie jest jeszcze zaimplementowany, więc silniki się **nie ruszają**.
+Stan kodu: `MoteusSystem` łączy się z moteusami, odczytuje pozycję, prędkość i moment oraz wysyła komendy pozycji. Silnikami steruje Joint Trajectory Controller (JTC). Komendy można wysyłać na dwa sposoby:
+- publikując na topic `/joint_trajectory_controller/joint_trajectory`,
+- suwakami w rqt.
 
 ### Przygotowanie (jednorazowo)
 
@@ -44,7 +46,40 @@ ros2 topic echo /joint_states
 ```
 Po obróceniu wału ręką pozycja odpowiedniego jointa powinna się zmieniać (w radianach).
 
+### Sterowanie silnikami
+
+Launch uruchamia tylko `joint_state_broadcaster`. JTC włącz w drugim terminalu (po `source install/setup.bash`):
+```bash
+ros2 control load_controller --set-state active joint_trajectory_controller
+```
+
+Sprawdź, czy oba kontrolery są `active`:
+```bash
+ros2 control list_controllers
+```
+
+Sterowanie przez publikowanie komend:
+```bash
+ros2 topic pub --once /joint_trajectory_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory \
+  "{joint_names: [joint1, joint2, joint3], points: [{positions: [P1, P2, P3], time_from_start: {sec: 4}}]}"
+```
+- `P1`–`P3` to docelowe pozycje w radianach. Zacznij od aktualnych pozycji z `/joint_states` i zmieniaj je o małe wartości (np. 0.1).
+- Ruch trwa tyle, ile ustawisz w `time_from_start`.
+
+Sterowanie suwakami:
+- uruchom `rqt` z terminala systemowego (nie z VS Code),
+- Plugins → Robot Tools → Joint trajectory controller,
+- wybierz uruchomiony kontroler i włącz go.
+
+Moment jest ograniczony argumentem `effort_max` (domyślnie 1.0 Nm), np. `effort_max:=5.0`.
+
+### Zatrzymanie
+
+Ctrl+C w terminalu z launchem.
+
 ### Gdy coś nie działa
+
+- Brak kontrolerów: zainstaluj `ros-jazzy-ros2-controllers` (i opcjonalnie `ros-jazzy-rqt-joint-trajectory-controller` do suwaków).
 
 - `Permission denied` przy fdcanusb: wykonaj krok z udev.
 - `No reply from moteus id X`: sprawdź silnik poza ROS-em:

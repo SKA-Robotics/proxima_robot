@@ -16,6 +16,17 @@
 namespace proxima_manip_hardware
 {
 
+struct DynamixelJoint
+{
+  int servo_id = -1;
+  double command_position = 0.0;
+  double state_position = 0.0;
+  double state_velocity = 0.0;
+  bool got_report = false;
+  std::string joint_name;
+  std::string model;
+};
+
 class DynamixelSystem : public hardware_interface::SystemInterface
 {
 public:
@@ -48,6 +59,13 @@ public:
 
   hardware_interface::return_type write(
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
+
+private:
+  void read_frames();
+
+  int can_socket_ = -1;
+  std::string port_name_;
+  std::vector<DynamixelJoint> joints_;
 };
 
 }  // namespace proxima_manip_hardware

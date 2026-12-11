@@ -7,9 +7,8 @@ controller_manager:
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-    # Zdefiniowany, ale NIE uruchamiany w launchu testowym (write() jest jeszcze pusty).
-    # Gdy zaimplementujesz write(), możesz go włączyć:
-    #   ros2 run controller_manager spawner forward_position_controller
+    # JTC nie jest uruchamiany w launchu. Włączenie:
+    #   ros2 control load_controller --set-state active joint_trajectory_controller
 joint_trajectory_controller:
   ros__parameters:
     joints:

@@ -24,14 +24,17 @@ arm_controller:
       - position
     state_interfaces:
       - position
+      - velocity
     allow_nonzero_velocity_at_trajectory_end: true
+    interpolate_from_desired_state: true
 
 grip_action_controller:
   ros__parameters:
-    joints:
-      - joint_gripper_left
-      - joint_gripper_right
+    joints: 
+    - joint_gripper_left
+    - joint_gripper_right
     command_interfaces:
       - position
     state_interfaces:
       - position
+

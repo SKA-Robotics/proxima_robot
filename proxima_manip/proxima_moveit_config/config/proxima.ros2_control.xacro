@@ -5,10 +5,10 @@
 
         <ros2_control name="${name}_moteus" type="system">
             <hardware>
-                <xacro:if value="${ros2_control_hardware_type in ['moteus', 'real']}">
+                <xacro:if value="${ros2_control_hardware_type in ['real', 'moteus']}">
                     <plugin>proxima_manip_hardware/MoteusSystem</plugin>
                 </xacro:if>
-                <xacro:unless value="${ros2_control_hardware_type in ['moteus', 'real']}">
+                <xacro:unless value="${ros2_control_hardware_type in ['real', 'moteus']}">
                     <plugin>mock_components/GenericSystem</plugin>
                 </xacro:unless>
             </hardware>

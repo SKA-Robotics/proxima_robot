@@ -1,14 +1,12 @@
 controller_manager:
   ros__parameters:
-    update_rate: 100  # Hz – na test połączenia w zupełności wystarczy
+    update_rate: 100
     joint_trajectory_controller:
       type: "joint_trajectory_controller/JointTrajectoryController"
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-    # JTC nie jest uruchamiany w launchu. Włączenie:
-    #   ros2 control load_controller --set-state active joint_trajectory_controller
 joint_trajectory_controller:
   ros__parameters:
     joints:

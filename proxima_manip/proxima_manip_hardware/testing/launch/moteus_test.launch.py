@@ -30,7 +30,7 @@ def generate_launch_description():
         DeclareLaunchArgument('can_id_3', default_value='3', description='CAN ID silnika joint3'),
         DeclareLaunchArgument(
             'effort_max',
-            default_value='1.0',
+            default_value='50.0',
             description='Maksymalny moment [Nm] (wszystkie przeguby)',
         ),
         DeclareLaunchArgument('rviz', default_value='false', description='Uruchom RViz'),
@@ -63,7 +63,6 @@ def generate_launch_description():
         [FindPackageShare(pkg), 'testing', 'config', 'moteus_test_controllers.yaml']
     )
 
-    # robot_state_publisher publikuje /robot_description, z którego korzysta controller_manager
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -85,6 +84,13 @@ def generate_launch_description():
         output='both',
     )
 
+    joint_trajectory_controller_spawner = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['joint_trajectory_controller', '--controller-manager', '/controller_manager'],
+        output='both',
+    )
+
     rviz = Node(
         package='rviz2',
         executable='rviz2',
@@ -92,7 +98,6 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration('rviz')),
     )
 
-    # RViz startuje dopiero, gdy broadcaster działa (czyli sprzęt przeszedł configure/activate)
     rviz_after_jsb = RegisterEventHandler(
         event_handler=OnProcessExit(
             target_action=joint_state_broadcaster_spawner,
@@ -106,6 +111,7 @@ def generate_launch_description():
             robot_state_publisher,
             control_node,
             joint_state_broadcaster_spawner,
+            joint_trajectory_controller_spawner,
             rviz_after_jsb,
         ]
     )

@@ -48,12 +48,9 @@ Po obróceniu wału ręką pozycja odpowiedniego jointa powinna się zmieniać (
 
 ### Sterowanie silnikami
 
-Launch uruchamia tylko `joint_state_broadcaster`. JTC włącz w drugim terminalu (po `source install/setup.bash`):
-```bash
-ros2 control load_controller --set-state active joint_trajectory_controller
-```
+Launch uruchamia oba kontrolery: `joint_state_broadcaster` i `joint_trajectory_controller`. Bez komend JTC trzyma aktualną pozycję.
 
-Sprawdź, czy oba kontrolery są `active`:
+Sprawdź w drugim terminalu (po `source install/setup.bash`), czy oba kontrolery są `active`:
 ```bash
 ros2 control list_controllers
 ```
@@ -69,13 +66,13 @@ ros2 topic pub --once /joint_trajectory_controller/joint_trajectory trajectory_m
 Sterowanie suwakami:
 - uruchom `rqt` z terminala systemowego (nie z VS Code),
 - Plugins → Robot Tools → Joint trajectory controller,
-- wybierz uruchomiony kontroler i włącz go.
+- wybierz `joint_trajectory_controller` i włącz suwaki.
 
-Moment jest ograniczony argumentem `effort_max` (domyślnie 1.0 Nm), np. `effort_max:=5.0`.
+Moment jest ograniczony argumentem `effort_max` (domyślnie 50.0 Nm). Przy pierwszym uruchomieniu na sprzęcie podaj mniejszą wartość, np. `effort_max:=1.0`, i zwiększaj ją dopiero, gdy wszystko działa.
 
 ### Zatrzymanie
 
-Ctrl+C w terminalu z launchem.
+Ctrl+C w terminalu z launchem. Przy zamknięciu `MoteusSystem` przełącza silniki w tryb brake: silniki nie trzymają pozycji, ale hamują, więc obciążony przegub opada powoli, a nie spada.
 
 ### Gdy coś nie działa
 

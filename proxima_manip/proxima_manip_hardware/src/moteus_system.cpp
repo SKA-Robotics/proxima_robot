@@ -405,7 +405,7 @@ hardware_interface::CallbackReturn MoteusSystem::stop_all()
   {
     if(joint.controller)
     {
-      frames_to_send_.push_back(joint.controller->MakeStop());
+      frames_to_send_.push_back(joint.controller->MakeBrake());
     }
     else
     {

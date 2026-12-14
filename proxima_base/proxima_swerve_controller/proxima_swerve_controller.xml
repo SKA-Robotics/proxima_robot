@@ -2,11 +2,10 @@
   <class
     name="proxima_swerve_controller/ProximaSwerveController"
     type="proxima_swerve_controller::ProximaSwerveController"
-    base_class_type="controller_interface::ControllerInterface">
-    <description>Proxima swerve drive controller.</description>
+    base_class_type="controller_interface::ChainableControllerInterface">
+    <description>
+      Swerve drive controller for the Proxima base: steering kept inside its limits, steering
+      homing after activation, odometry.
+    </description>
   </class>
-<<<<<<< HEAD
 </library>
-=======
-</library>
->>>>>>> ec542ab (proxima_swerve_controller Piotrka z brancha swerve, przeniesiony do proxima_base)

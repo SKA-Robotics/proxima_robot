@@ -7,3 +7,38 @@ controller_manager:
 
     proxima_swerve_controller:
       type: proxima_swerve_controller/ProximaSwerveController
+
+proxima_swerve_controller:
+  ros__parameters:
+    # Joints from proxima_description/urdf/mobile_bases/proxima_base.urdf.xacro
+    front_left_wheel_joint: front_left_wheel_joint
+    front_right_wheel_joint: front_right_wheel_joint
+    rear_left_wheel_joint: back_left_wheel_joint
+    rear_right_wheel_joint: back_right_wheel_joint
+    front_left_axle_joint: front_left_swerve_joint
+    front_right_axle_joint: front_right_swerve_joint
+    rear_left_axle_joint: back_left_swerve_joint
+    rear_right_axle_joint: back_right_swerve_joint
+
+    # Wheels at x = +-0.48 m, y = +-0.345 m, radius 0.12 m
+    wheelbase: 0.96
+    trackwidth: 0.69
+    wheel_radius: 0.12
+
+    # Steering from -90 to 90 degrees, 0 = straight ahead
+    steering_min_angle: -1.5707963267948966
+    steering_max_angle: 1.5707963267948966
+    steering_flip_tolerance: 0.17453292519943295  # 10 degrees
+    min_wheel_speed: 0.001
+
+    # After activation the steering moves to 0 before the robot drives
+    homing_velocity: 0.5
+    homing_tolerance: 0.02
+    homing_timeout: 10.0
+
+    cmd_vel_timeout: 0.5
+
+    odom: odom
+    base_footprint: base_link  # root link of the URDF
+    enable_odom_tf: true
+    open_loop: false

@@ -1,40 +1,63 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(proxima_swerve_controller)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# find dependencies
-find_package(ament_cmake REQUIRED)
-find_package(controller_interface REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(rclcpp_lifecycle REQUIRED)
-find_package(pluginlib REQUIRED)
-find_package(realtime_tools REQUIRED)
-find_package(geometry_msgs REQUIRED)
-find_package(nav_msgs REQUIRED)
-
-install(
-  DIRECTORY testing
-  DESTINATION share/${PROJECT_NAME}
-)
-add_library(${PROJECT_NAME} SHARED
-  src/proxima_swerve_controller.cpp
-)
-
-target_include_directories(${PROJECT_NAME} PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>
-)
-
-ament_target_dependencies(${PROJECT_NAME}
+set(THIS_PACKAGE_INCLUDE_DEPENDS
+  angles
   controller_interface
+  generate_parameter_library
+  geometry_msgs
+  hardware_interface
+  lifecycle_msgs
+  nav_msgs
+  pluginlib
   rclcpp
   rclcpp_lifecycle
-  pluginlib
   realtime_tools
-  geometry_msgs
+  tf2
+  tf2_geometry_msgs
+  tf2_msgs
+)
+
+find_package(ament_cmake REQUIRED)
+foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
+  find_package(${Dependency} REQUIRED)
+endforeach()
+
+# Generuje proxima_swerve_controller/proxima_swerve_controller_parameters.hpp (Params, ParamListener)
+generate_parameter_library(proxima_swerve_controller_parameters
+  src/proxima_swerve_controller_parameters.yaml
+)
+
+add_library(${PROJECT_NAME} SHARED
+  src/proxima_swerve_controller.cpp
+  src/swerve_drive_kinematics.cpp
+)
+
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include/${PROJECT_NAME}>
+)
+
+target_link_libraries(${PROJECT_NAME} PUBLIC
+  proxima_swerve_controller_parameters
+  angles::angles
+  controller_interface::controller_interface
+  hardware_interface::hardware_interface
+  pluginlib::pluginlib
+  rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
+  realtime_tools::realtime_tools
+  tf2::tf2
+  tf2_geometry_msgs::tf2_geometry_msgs
+  ${geometry_msgs_TARGETS}
+  ${lifecycle_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  ${tf2_msgs_TARGETS}
 )
 
 pluginlib_export_plugin_description_file(
@@ -42,26 +65,33 @@ pluginlib_export_plugin_description_file(
   proxima_swerve_controller.xml
 )
 
-install(TARGETS ${PROJECT_NAME}
+if(BUILD_TESTING)
+  find_package(ament_cmake_gmock REQUIRED)
+
+  ament_add_gmock(test_swerve_drive_kinematics test/test_swerve_drive_kinematics.cpp)
+  target_link_libraries(test_swerve_drive_kinematics ${PROJECT_NAME})
+
+  ament_add_gmock(test_proxima_swerve_controller test/test_proxima_swerve_controller.cpp)
+  target_link_libraries(test_proxima_swerve_controller ${PROJECT_NAME})
+endif()
+
+install(
+  DIRECTORY include/
+  DESTINATION include/${PROJECT_NAME}
+)
+
+install(
+  DIRECTORY testing
+  DESTINATION share/${PROJECT_NAME}
+)
+
+install(TARGETS ${PROJECT_NAME} proxima_swerve_controller_parameters
   EXPORT export_${PROJECT_NAME}
   LIBRARY DESTINATION lib
   ARCHIVE DESTINATION lib
   RUNTIME DESTINATION bin
 )
 
-<<<<<<< HEAD
-=======
-if(BUILD_TESTING)
-  find_package(ament_lint_auto REQUIRED)
-  # the following line skips the linter which checks for copyrights
-  # comment the line when a copyright and license is added to all source files
-  set(ament_cmake_copyright_FOUND TRUE)
-  # the following line skips cpplint (only works in a git repo)
-  # comment the line when this package is in a git repo and when
-  # a copyright and license is added to all source files
-  set(ament_cmake_cpplint_FOUND TRUE)
-  ament_lint_auto_find_test_dependencies()
-endif()
-
->>>>>>> ec542ab (proxima_swerve_controller Piotrka z brancha swerve, przeniesiony do proxima_base)
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_dependencies(${THIS_PACKAGE_INCLUDE_DEPENDS})
 ament_package()

@@ -121,13 +121,8 @@ def generate_launch_description():
                 description="Start moveit_servo next to the joystick.",
             ),
             DeclareLaunchArgument(
-                "use_sim_time",
-                default_value="true",
-                description="Use /clock from Isaac Sim.",
-            ),
-            DeclareLaunchArgument(
                 "ros2_control_hardware_type",
-                default_value="isaac",
+                default_value="real",
                 description="Must match proxima_demo.launch.py.",
             ),
             joy_node,

@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, auto
 from typing import List, Dict
 from proxima_telop.ros_joy_receiver import RosJoyReceiver
 from proxima_telop.ros_command_sender import RosCommandSender
@@ -20,38 +20,38 @@ from rclpy.node import Node
 class JoystickControl(Node):
 
     class Axis(Enum):
-        LINEAR_X = 0
-        LINEAR_Y = 1
-        LINEAR_Z = 2
-        ANGULAR_X = 3
-        ANGULAR_Y = 4
-        ANGULAR_Z = 5
-        GRIPPER = 6
-        JOINT_1 = 7
-        JOINT_2 = 8
-        JOINT_3 = 9
-        JOINT_4 = 10
-        JOINT_5 = 11
-        JOINT_6 = 12
-        GRIPPER_OPEN = 13
-        GRIPPER_CLOSE = 14
-        DRIVE_VX = 15
-        DRIVE_VY = 16
-        DRIVE_WZ = 17
+        LINEAR_X = auto()
+        LINEAR_Y = auto()
+        LINEAR_Z = auto()
+        ANGULAR_X = auto()
+        ANGULAR_Y = auto()
+        ANGULAR_Z = auto()
+        GRIPPER = auto()
+        JOINT_1 = auto()
+        JOINT_2 = auto()
+        JOINT_3 = auto()
+        JOINT_4 = auto()
+        JOINT_5 = auto()
+        JOINT_6 = auto()
+        GRIPPER_OPEN = auto()
+        GRIPPER_CLOSE = auto()
+        DRIVE_VX = auto()
+        DRIVE_VY = auto()
+        DRIVE_WZ = auto()
 
     class Button(Enum):
-        SET_FRAME_TOOL = 1
-        SET_FRAME_BASE = 2
-        SET_JOINT_MODE = 3
-        CHANGE_MOVEMENT_MODE = 4
-        GOTO_IK_READY = 5
-        GOTO_ZERO = 6
-        GOTO_GROUND = 7
-        GOTO_SIDE_BOX = 8
-        SET_DRIVE_MODE = 9
-        SET_ARM_MODE = 10
-        GEAR_UP = 11
-        GEAR_DOWN = 12
+        SET_FRAME_TOOL = auto()
+        SET_FRAME_BASE = auto()
+        SET_JOINT_MODE = auto()
+        CHANGE_MOVEMENT_MODE = auto()
+        GOTO_IK_READY = auto()
+        GOTO_ZERO = auto()
+        GOTO_GROUND = auto()
+        GOTO_SIDE_BOX = auto()
+        SET_DRIVE_MODE = auto()
+        SET_ARM_MODE = auto()
+        GEAR_UP = auto()
+        GEAR_DOWN = auto()
 
     class SpaceMode(Enum):
         CARTESIAN = 0
@@ -136,9 +136,10 @@ class JoystickControl(Node):
             self.Axis.JOINT_4: input["right_stick_horizontal"],
             self.Axis.JOINT_5: -input["left_stick_vertical"],
             self.Axis.JOINT_6: input["left_stick_horizontal"],
-            self.Axis.DRIVE_VX: -input["right_stick_vertical"],
-            self.Axis.DRIVE_VY: -input["left_stick_horizontal"],
-            self.Axis.DRIVE_WZ: -input["right_stick_horizontal"]
+
+            self.Axis.DRIVE_VX: input["right_stick_vertical"],    # +X: right stick up
+            self.Axis.DRIVE_VY: input["right_stick_horizontal"],  # +Y: right stick left
+            self.Axis.DRIVE_WZ: input["left_stick_horizontal"]    # +yaw (CCW): left stick left
         }
 
     def _process_buttons(self, input: Dict[str, float]) -> Dict[Button, bool]:

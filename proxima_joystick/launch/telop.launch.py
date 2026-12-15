@@ -125,6 +125,11 @@ def generate_launch_description():
                 default_value="real",
                 description="Must match proxima_demo.launch.py.",
             ),
+            DeclareLaunchArgument(
+                "use_sim_time",
+                default_value="false",
+                description="Use simulation (Gazebo) clock if true.",
+            ),
             joy_node,
             joystick_control,
             servo_node,

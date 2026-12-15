@@ -74,7 +74,7 @@ class JoystickControl(Node):
         self.space_mode = self.SpaceMode.JOINT
         self.subsystem_mode = self.SubsystemMode.DRIVE  
         self.drive_gears = [0.25, 0.5, 0.75, 1.0]
-        self.gear_index = 1  
+        self.gear_index = 0
         self.gear_up_debouncer = Debouncing()
         self.gear_down_debouncer = Debouncing()
         self.frame = config.base_frame_id
@@ -193,10 +193,10 @@ class JoystickControl(Node):
             self.gear_up_debouncer.update(buttons[self.Button.GEAR_UP])
             self.gear_down_debouncer.update(buttons[self.Button.GEAR_DOWN])
 
-            if self.gear_up_debouncer.is_rising_edge:
+            if self.gear_down_debouncer.is_rising_edge:
                 self.gear_index = min(self.gear_index + 1, len(self.drive_gears) - 1)
                 
-            if self.gear_down_debouncer.is_rising_edge:
+            if self.gear_up_debouncer.is_rising_edge:
                 self.gear_index = max(self.gear_index - 1, 0)
                 
     def _publish_command(self, axes: Dict[Axis, float]):

@@ -3,8 +3,8 @@
 
     <xacro:include filename="$(find proxima_description)/robots/dynamixel_AX-12A.xacro" />
     <xacro:include filename="$(find proxima_description)/robots/dynamixel_MX-106T.xacro" />
-    <xacro:include filename="$(find proxima_description)/robots/dynamixel_XM430-W350.xacro" /> 
-    
+    <xacro:include filename="$(find proxima_description)/robots/dynamixel_XM430-W350.xacro" />
+
     <xacro:include filename="$(find proxima_description)/robots/dynamixel_test_ros2_control.xacro" />
 
     <link name="base_link" />
@@ -20,9 +20,9 @@
 
     <!-- zakresy w radianach-->
 
-    <xacro:dynamixel_system_control 
-        name="DynamixelTestSystem" 
-        port_name="can0"  
+    <xacro:dynamixel_system_control
+        name="DynamixelTestSystem"
+        port_name="can0"
         error_timeout_ms="100"/>
 
 </robot>

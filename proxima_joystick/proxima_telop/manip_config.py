@@ -1,6 +1,5 @@
 import numpy as np
 from rclpy.node import Node
-from typing import List
 
 
 class ManipConfig:
@@ -12,32 +11,29 @@ class ManipConfig:
     max_setpoint_orientation_distance: float = 0.12
     trajectory_duration: float = 6.0
     max_ev: np.ndarray = np.array(
-        [0.2, 0.2, 0.2, 0.4, 0.4,
-         0.4])  # Maximum cartesian velocity of the end effector
+        [0.2, 0.2, 0.2, 0.4, 0.4, 0.4]
+    )  # Maximum cartesian velocity of the end effector
     max_qd: np.ndarray = np.array(
-        [0.3, 0.3, 0.3, 0.6, 0.6,
-         1.0])  # Maximum velocity of each of the arm joints
+        [0.3, 0.3, 0.3, 0.6, 0.6, 1.0]
+    )  # Maximum velocity of each of the arm joints
     max_drive_linear: float = 1.0
     max_drive_angular: float = 1.5
 
     # Robot params
-    robot_joint_names: List[str] = [
-        "joint1", "joint2", "joint3", "joint4", "joint5", "joint6"
-    ]
-    base_frame_id: str = "base_link"
-    ee_frame_id: str = "link6"
-    twist_cmd_frame_id: str = "manip_camera_optical"
+    robot_joint_names: list[str] = ['joint1', 'joint2', 'joint3', 'joint4', 'joint5', 'joint6']
+    base_frame_id: str = 'base_link'
+    ee_frame_id: str = 'link6'
+    twist_cmd_frame_id: str = 'manip_camera_optical'
 
     # ROS params
-    joy_topic: str = "/joy"
-    cartesian_command_in_topic: str = "/servo_node/delta_twist_cmds"
-    joint_command_in_topic: str = "/servo_node/delta_joint_cmds"
-    pose_topic: str = "/pose_cmd"
-    joint_topic: str = "/joint_states"
-    preset_request_topic: str = "/preset_request"
-    mobile_base_cmd_topic: str = "/cmd_vel_joy"
-    gripper_cmd_topic: str = "/grip_action_controller/gripper_cmd"
-
+    joy_topic: str = '/joy'
+    cartesian_command_in_topic: str = '/servo_node/delta_twist_cmds'
+    joint_command_in_topic: str = '/servo_node/delta_joint_cmds'
+    pose_topic: str = '/pose_cmd'
+    joint_topic: str = '/joint_states'
+    preset_request_topic: str = '/preset_request'
+    mobile_base_cmd_topic: str = '/cmd_vel_joy'
+    gripper_cmd_topic: str = '/grip_action_controller/gripper_cmd'
 
 
 DEFAULT_CONFIG = ManipConfig()
@@ -63,42 +59,42 @@ def load_ros_params(node: Node) -> ManipConfig:
     """
     config = ManipConfig()
 
-    config.control_frequency = float(
-        _param(node, "control_frequency", config.control_frequency))
-    config.command_timeout = float(
-        _param(node, "command_timeout", config.command_timeout))
+    config.control_frequency = float(_param(node, 'control_frequency', config.control_frequency))
+    config.command_timeout = float(_param(node, 'command_timeout', config.command_timeout))
     config.servo_gain = np.array(
-        _param(node, "servo_gain", config.servo_gain.tolist()), dtype=float)
+        _param(node, 'servo_gain', config.servo_gain.tolist()), dtype=float
+    )
     config.max_setpoint_position_distance = float(
-        _param(node, "max_setpoint_position_distance",
-               config.max_setpoint_position_distance))
+        _param(node, 'max_setpoint_position_distance', config.max_setpoint_position_distance)
+    )
     config.max_setpoint_orientation_distance = float(
-        _param(node, "max_setpoint_orientation_distance",
-               config.max_setpoint_orientation_distance))
+        _param(node, 'max_setpoint_orientation_distance', config.max_setpoint_orientation_distance)
+    )
     config.trajectory_duration = float(
-        _param(node, "trajectory_duration", config.trajectory_duration))
-    config.max_ev = np.array(
-        _param(node, "max_ev", config.max_ev.tolist()), dtype=float)
-    config.max_qd = np.array(
-        _param(node, "max_qd", config.max_qd.tolist()), dtype=float)
+        _param(node, 'trajectory_duration', config.trajectory_duration)
+    )
+    config.max_ev = np.array(_param(node, 'max_ev', config.max_ev.tolist()), dtype=float)
+    config.max_qd = np.array(_param(node, 'max_qd', config.max_qd.tolist()), dtype=float)
 
-    config.robot_joint_names = list(
-        _param(node, "robot_joint_names", config.robot_joint_names))
-    config.base_frame_id = _param(node, "base_frame_id", config.base_frame_id)
-    config.ee_frame_id = _param(node, "ee_frame_id", config.ee_frame_id)
-    config.twist_cmd_frame_id = _param(
-        node, "twist_cmd_frame_id", config.twist_cmd_frame_id)
+    config.robot_joint_names = list(_param(node, 'robot_joint_names', config.robot_joint_names))
+    config.base_frame_id = _param(node, 'base_frame_id', config.base_frame_id)
+    config.ee_frame_id = _param(node, 'ee_frame_id', config.ee_frame_id)
+    config.twist_cmd_frame_id = _param(node, 'twist_cmd_frame_id', config.twist_cmd_frame_id)
 
-    config.joy_topic = _param(node, "joy_topic", config.joy_topic)
-    config.cartesian_command_in_topic = _param(node, "cartesian_command_in_topic", config.cartesian_command_in_topic)
-    config.pose_topic = _param(node, "pose_topic", config.pose_topic)
-    config.joint_command_in_topic = _param(node, "joint_command_in_topic", config.joint_command_in_topic)
-    config.gripper_cmd_topic = _param(
-        node, "gripper_cmd_topic", config.gripper_cmd_topic)
-    config.preset_request_topic = _param(
-        node, "preset_request_topic", config.preset_request_topic)
-    config.max_drive_linear = _param(node, "max_drive_linear", config.max_drive_linear)
-    config.max_drive_angular = _param(node, "max_drive_angular", config.max_drive_angular)
-    config.mobile_base_cmd_topic = _param(node, "mobile_base_cmd_topic", config.mobile_base_cmd_topic)
+    config.joy_topic = _param(node, 'joy_topic', config.joy_topic)
+    config.cartesian_command_in_topic = _param(
+        node, 'cartesian_command_in_topic', config.cartesian_command_in_topic
+    )
+    config.pose_topic = _param(node, 'pose_topic', config.pose_topic)
+    config.joint_command_in_topic = _param(
+        node, 'joint_command_in_topic', config.joint_command_in_topic
+    )
+    config.gripper_cmd_topic = _param(node, 'gripper_cmd_topic', config.gripper_cmd_topic)
+    config.preset_request_topic = _param(node, 'preset_request_topic', config.preset_request_topic)
+    config.max_drive_linear = _param(node, 'max_drive_linear', config.max_drive_linear)
+    config.max_drive_angular = _param(node, 'max_drive_angular', config.max_drive_angular)
+    config.mobile_base_cmd_topic = _param(
+        node, 'mobile_base_cmd_topic', config.mobile_base_cmd_topic
+    )
 
     return config

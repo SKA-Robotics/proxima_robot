@@ -133,6 +133,5 @@ def generate_launch_description():
     )
 
     return LaunchDescription(
-        declared_args
-        + [robot_state_publisher, ros2_control_node, *spawners, move_group, rviz]
+        declared_args + [robot_state_publisher, ros2_control_node, *spawners, move_group, rviz]
     )

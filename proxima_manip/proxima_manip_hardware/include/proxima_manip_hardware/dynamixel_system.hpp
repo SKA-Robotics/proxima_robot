@@ -12,7 +12,6 @@
 #include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
 #include "rclcpp_lifecycle/state.hpp"
 
-
 namespace proxima_manip_hardware
 {
 

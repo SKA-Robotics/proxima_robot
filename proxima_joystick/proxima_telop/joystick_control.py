@@ -1,13 +1,13 @@
 from enum import Enum, auto
-from typing import List, Dict
-from proxima_telop.ros_joy_receiver import RosJoyReceiver
-from proxima_telop.ros_command_sender import RosCommandSender
-from proxima_telop.gripper_controller import GripperController
-from proxima_telop.utils import max_abs, trig_to_axis, JoystickTranslator, Debouncing
-from proxima_telop.manip_config import ManipConfig, DEFAULT_CONFIG, load_ros_params
-import time
+
 import rclpy
 from rclpy.node import Node
+
+from proxima_telop.gripper_controller import GripperController
+from proxima_telop.manip_config import DEFAULT_CONFIG, ManipConfig, load_ros_params
+from proxima_telop.ros_command_sender import RosCommandSender
+from proxima_telop.ros_joy_receiver import RosJoyReceiver
+from proxima_telop.utils import Debouncing, JoystickTranslator, max_abs
 
 # MANIP_PRESET_DATABASE = {
 #     "ik_ready": [0.0, -0.5, 1.85, -1.53, 0.96, -0.06],
@@ -18,7 +18,6 @@ from rclpy.node import Node
 
 
 class JoystickControl(Node):
-
     class Axis(Enum):
         LINEAR_X = auto()
         LINEAR_Y = auto()
@@ -72,7 +71,7 @@ class JoystickControl(Node):
         self.config = config
         self.movement_mode = self.MovementMode.LINEAR
         self.space_mode = self.SpaceMode.JOINT
-        self.subsystem_mode = self.SubsystemMode.DRIVE  
+        self.subsystem_mode = self.SubsystemMode.DRIVE
         self.drive_gears = [0.25, 0.5, 0.75, 1.0]
         self.gear_index = 0
         self.gear_up_debouncer = Debouncing()
@@ -82,7 +81,13 @@ class JoystickControl(Node):
 
         self.gripper_controller = GripperController()
         self.command_sender = RosCommandSender(
-            config.cartesian_command_in_topic, config.joint_command_in_topic, config.gripper_cmd_topic, config.preset_request_topic, config.mobile_base_cmd_topic, self.get_parameter('use_sim_time').value)
+            config.cartesian_command_in_topic,
+            config.joint_command_in_topic,
+            config.gripper_cmd_topic,
+            config.preset_request_topic,
+            config.mobile_base_cmd_topic,
+            self.get_parameter('use_sim_time').value,
+        )
         self.joy_receiver = RosJoyReceiver(config.joy_topic)
 
     def run(self):
@@ -96,11 +101,8 @@ class JoystickControl(Node):
         except KeyboardInterrupt:
             pass
 
-    def receive_command(self, raw_axes: List[float], raw_buttons: List[int]):
-        input = JoystickTranslator().translate({
-            "axes": raw_axes,
-            "buttons": raw_buttons
-        })
+    def receive_command(self, raw_axes: list[float], raw_buttons: list[int]):
+        input = JoystickTranslator().translate({'axes': raw_axes, 'buttons': raw_buttons})
         buttons = self._process_buttons(input)
         self._handle_buttons(buttons)
         # if buttons[self.Button.GOTO_IK_READY]:
@@ -116,55 +118,56 @@ class JoystickControl(Node):
         axes = self._process_axes(input)
         self._publish_command(axes)
         # self._control_gripper(axes[self.Axis.GRIPPER]) # real robot
-        if(self.subsystem_mode == self.SubsystemMode.ARM):
+        if self.subsystem_mode == self.SubsystemMode.ARM:
             self._control_gripper(axes[self.Axis.GRIPPER_CLOSE], axes[self.Axis.GRIPPER_OPEN])
 
-    def _process_axes(self, input: Dict[str, float]) -> Dict[Axis, float]:
+    def _process_axes(self, input: dict[str, float]) -> dict[Axis, float]:
         return {
-            self.Axis.LINEAR_X: -input["left_stick_vertical"],
-            self.Axis.LINEAR_Y: max_abs(-input["left_stick_horizontal"], -input["right_stick_horizontal"]),
-            self.Axis.LINEAR_Z: -input["right_stick_vertical"],
-            self.Axis.ANGULAR_X: input["left_stick_horizontal"],
-            self.Axis.ANGULAR_Y: max_abs(input["left_stick_vertical"], input["right_stick_vertical"]),
-            self.Axis.ANGULAR_Z: -input["right_stick_horizontal"],
+            self.Axis.LINEAR_X: -input['left_stick_vertical'],
+            self.Axis.LINEAR_Y: max_abs(
+                -input['left_stick_horizontal'], -input['right_stick_horizontal']
+            ),
+            self.Axis.LINEAR_Z: -input['right_stick_vertical'],
+            self.Axis.ANGULAR_X: input['left_stick_horizontal'],
+            self.Axis.ANGULAR_Y: max_abs(
+                input['left_stick_vertical'], input['right_stick_vertical']
+            ),
+            self.Axis.ANGULAR_Z: -input['right_stick_horizontal'],
             # self.Axis.GRIPPER: max_abs(input["left_trigger"], input["right_trigger"]),
-            self.Axis.GRIPPER_OPEN: input["right_trigger"],
-            self.Axis.GRIPPER_CLOSE: input["left_trigger"],
-            self.Axis.JOINT_1: -input["left_stick_horizontal"],
-            self.Axis.JOINT_2: -input["left_stick_vertical"],
-            self.Axis.JOINT_3: -input["right_stick_vertical"],
-            self.Axis.JOINT_4: input["right_stick_horizontal"],
-            self.Axis.JOINT_5: -input["left_stick_vertical"],
-            self.Axis.JOINT_6: input["left_stick_horizontal"],
-
-            self.Axis.DRIVE_VX: input["right_stick_vertical"],    # +X: right stick up
-            self.Axis.DRIVE_VY: input["right_stick_horizontal"],  # +Y: right stick left
-            self.Axis.DRIVE_WZ: input["left_stick_horizontal"]    # +yaw (CCW): left stick left
+            self.Axis.GRIPPER_OPEN: input['right_trigger'],
+            self.Axis.GRIPPER_CLOSE: input['left_trigger'],
+            self.Axis.JOINT_1: -input['left_stick_horizontal'],
+            self.Axis.JOINT_2: -input['left_stick_vertical'],
+            self.Axis.JOINT_3: -input['right_stick_vertical'],
+            self.Axis.JOINT_4: input['right_stick_horizontal'],
+            self.Axis.JOINT_5: -input['left_stick_vertical'],
+            self.Axis.JOINT_6: input['left_stick_horizontal'],
+            self.Axis.DRIVE_VX: input['right_stick_vertical'],  # +X: right stick up
+            self.Axis.DRIVE_VY: input['right_stick_horizontal'],  # +Y: right stick left
+            self.Axis.DRIVE_WZ: input['left_stick_horizontal'],  # +yaw (CCW): left stick left
         }
 
-    def _process_buttons(self, input: Dict[str, float]) -> Dict[Button, bool]:
+    def _process_buttons(self, input: dict[str, float]) -> dict[Button, bool]:
         return {
-            self.Button.SET_FRAME_BASE:
-                input["start_button"] and (
-                    input["left_bumper"] or input["right_bumper"]),
-            self.Button.SET_FRAME_TOOL:
-                input["start_button"] and not (
-                    input["left_bumper"] or input["right_bumper"]),
-            self.Button.SET_JOINT_MODE: input["back_button"],
-            self.Button.CHANGE_MOVEMENT_MODE: input["left_bumper"] or input["right_bumper"],
-            self.Button.GOTO_IK_READY: input["left_cross"],
-            self.Button.GOTO_ZERO: input["up_cross"],
-            self.Button.GOTO_GROUND: input["down_cross"],
-            self.Button.GOTO_SIDE_BOX: input["right_cross"],
-            self.Button.SET_ARM_MODE: input["X_button"],
-            self.Button.SET_DRIVE_MODE: input["A_button"],
-            self.Button.GEAR_UP: input["left_bumper"],
-            self.Button.GEAR_DOWN: input["right_bumper"]
+            self.Button.SET_FRAME_BASE: input['start_button']
+            and (input['left_bumper'] or input['right_bumper']),
+            self.Button.SET_FRAME_TOOL: input['start_button']
+            and not (input['left_bumper'] or input['right_bumper']),
+            self.Button.SET_JOINT_MODE: input['back_button'],
+            self.Button.CHANGE_MOVEMENT_MODE: input['left_bumper'] or input['right_bumper'],
+            self.Button.GOTO_IK_READY: input['left_cross'],
+            self.Button.GOTO_ZERO: input['up_cross'],
+            self.Button.GOTO_GROUND: input['down_cross'],
+            self.Button.GOTO_SIDE_BOX: input['right_cross'],
+            self.Button.SET_ARM_MODE: input['X_button'],
+            self.Button.SET_DRIVE_MODE: input['A_button'],
+            self.Button.GEAR_UP: input['left_bumper'],
+            self.Button.GEAR_DOWN: input['right_bumper'],
         }
 
-    def _handle_buttons(self, buttons: Dict[Button, bool]):
+    def _handle_buttons(self, buttons: dict[Button, bool]):
         if buttons[self.Button.SET_DRIVE_MODE] and self.subsystem_mode != self.SubsystemMode.DRIVE:
-        # stop arm motion before switching to drive
+            # stop arm motion before switching to drive
             self.command_sender.send_twist_command([0.0] * 6, self.frame)
             self.command_sender.send_joint_command([0.0] * 6, self.config.robot_joint_names)
             self.subsystem_mode = self.SubsystemMode.DRIVE
@@ -195,20 +198,20 @@ class JoystickControl(Node):
 
             if self.gear_down_debouncer.is_rising_edge:
                 self.gear_index = min(self.gear_index + 1, len(self.drive_gears) - 1)
-                
+
             if self.gear_up_debouncer.is_rising_edge:
                 self.gear_index = max(self.gear_index - 1, 0)
-                
-    def _publish_command(self, axes: Dict[Axis, float]):
-        #DRIVE Logic
+
+    def _publish_command(self, axes: dict[Axis, float]):
+        # DRIVE Logic
         if self.subsystem_mode == self.SubsystemMode.DRIVE:
             scale = self.drive_gears[self.gear_index]
             vx = axes[self.Axis.DRIVE_VX] * self.config.max_drive_linear * scale
             vy = axes[self.Axis.DRIVE_VY] * self.config.max_drive_linear * scale
             wz = axes[self.Axis.DRIVE_WZ] * self.config.max_drive_angular * scale
             self.command_sender.send_drive_command(vx, vy, wz)
-            return 
-        #ARM Logic
+            return
+        # ARM Logic
         if self.space_mode == self.SpaceMode.CARTESIAN:
             if self.movement_mode == self.MovementMode.LINEAR:
                 command = [
@@ -249,8 +252,7 @@ class JoystickControl(Node):
                     axes[self.Axis.JOINT_5] * self.config.max_qd[4],
                     axes[self.Axis.JOINT_6] * self.config.max_qd[5],
                 ]
-            self.command_sender.send_joint_command(
-                command, self.config.robot_joint_names)
+            self.command_sender.send_joint_command(command, self.config.robot_joint_names)
 
     # def add_gui(self, gui):
     #     self.gui = gui
@@ -273,14 +275,14 @@ class JoystickControl(Node):
     #     self.command_sender.send_gripper_command(gripper_force_cmd)
 
     def _control_gripper(self, gripper_axis_close: float, gripper_axis_open: float):
-        gripper_force_cmd = self.gripper_controller.step(
-            gripper_axis_close, gripper_axis_open)
+        gripper_force_cmd = self.gripper_controller.step(gripper_axis_close, gripper_axis_open)
         self.command_sender.send_gripper_command(gripper_force_cmd)
+
 
 def main(args=None):
     rclpy.init(args=args)
 
-    print("Starting joystick control")
+    print('Starting joystick control')
     joystick_control = JoystickControl()
 
     joystick_control.run()
@@ -288,7 +290,7 @@ def main(args=None):
     joystick_control.command_sender.destroy_node()
     joystick_control.joy_receiver.destroy_node()
     joystick_control.destroy_node()
-    print("Joystick control finished")
+    print('Joystick control finished')
     if rclpy.ok():
         rclpy.shutdown()
 

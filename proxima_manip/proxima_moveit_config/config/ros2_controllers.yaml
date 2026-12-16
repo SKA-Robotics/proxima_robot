@@ -30,11 +30,10 @@ arm_controller:
 
 grip_action_controller:
   ros__parameters:
-    joints: 
+    joints:
     - joint_gripper_left
     - joint_gripper_right
     command_interfaces:
       - position
     state_interfaces:
       - position
-

@@ -1,15 +1,14 @@
+from collections.abc import Callable
+
 import rclpy
 from rclpy.node import Node
-from typing import Callable, List
 from sensor_msgs.msg import Joy
 
 
 class RosJoyReceiver(Node):
-
     def __init__(self, topic: str):
         super().__init__('ros_joy_receiver')
-        self.subscription = self.create_subscription(
-            Joy, topic, self.joy_callback, 10)
+        self.subscription = self.create_subscription(Joy, topic, self.joy_callback, 10)
         self.subscription
 
         self.callback = None
@@ -18,14 +17,16 @@ class RosJoyReceiver(Node):
         if self.callback is not None:
             self.callback(msg.axes, msg.buttons)
 
-    def register_callback(self, callback: Callable[[List[float], List[int]],
-                                                   None]):
+    def register_callback(self, callback: Callable[[list[float], list[int]], None]):
         self.callback = callback
+
 
 def main(args=None):
     rclpy.init(args=args)
 
-    ros_joy_receiver = RosJoyReceiver("/joy") # /joy is given in manip config, don't want to import again but you could i guess
+    ros_joy_receiver = RosJoyReceiver(
+        '/joy'
+    )  # /joy is given in manip config, don't want to import again but you could i guess
 
     rclpy.spin(ros_joy_receiver)
 

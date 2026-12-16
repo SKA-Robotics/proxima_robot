@@ -1,33 +1,40 @@
-import os
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
-from launch_ros.substitutions import FindPackageShare
 from launch_ros.parameter_descriptions import ParameterValue
+from launch_ros.substitutions import FindPackageShare
+
 
 def generate_launch_description():
     use_mock_hardware = LaunchConfiguration('use_mock_hardware')
-    
+
     declare_use_mock_hardware = DeclareLaunchArgument(
-        'use_mock_hardware', 
-        default_value='false', 
-        description='Użyj wbudowanego mocka sprzętowego (bez fizycznego podłączenia)'
+        'use_mock_hardware',
+        default_value='false',
+        description='Użyj wbudowanego mocka sprzętowego (bez fizycznego podłączenia)',
     )
 
-    robot_description_content = Command([
-        PathJoinSubstitution([FindExecutable(name='xacro')]), ' ',
-        PathJoinSubstitution([FindPackageShare('proxima_description'), 'robots', 'dynamixel_test.urdf.xacro']), ' ',
-        'use_mock_hardware:=', use_mock_hardware
-    ])
-    
+    robot_description_content = Command(
+        [
+            PathJoinSubstitution([FindExecutable(name='xacro')]),
+            ' ',
+            PathJoinSubstitution(
+                [FindPackageShare('proxima_description'), 'robots', 'dynamixel_test.urdf.xacro']
+            ),
+            ' ',
+            'use_mock_hardware:=',
+            use_mock_hardware,
+        ]
+    )
+
     robot_description = {
-    'robot_description': ParameterValue(robot_description_content, value_type=str)
+        'robot_description': ParameterValue(robot_description_content, value_type=str)
     }
 
-    robot_controllers = PathJoinSubstitution([
-        FindPackageShare('proxima_description'), 'config', 'dynamixel_test.yaml'
-    ])
+    robot_controllers = PathJoinSubstitution(
+        [FindPackageShare('proxima_description'), 'config', 'dynamixel_test.yaml']
+    )
 
     control_node = Node(
         package='controller_manager',
@@ -61,11 +68,13 @@ def generate_launch_description():
         arguments=['gripper_action_controller', '--controller-manager', '/controller_manager'],
     )
 
-    return LaunchDescription([
-        declare_use_mock_hardware,
-        robot_state_pub_node,
-        control_node,
-        joint_state_broadcaster_spawner,
-        joint_trajectory_controller_spawner,
-        gripper_action_controller_spawner
-    ])
+    return LaunchDescription(
+        [
+            declare_use_mock_hardware,
+            robot_state_pub_node,
+            control_node,
+            joint_state_broadcaster_spawner,
+            joint_trajectory_controller_spawner,
+            gripper_action_controller_spawner,
+        ]
+    )

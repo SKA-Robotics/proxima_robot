@@ -1,4 +1,5 @@
 import time
+
 from proxima_telop.utils import Debouncing
 
 
@@ -10,7 +11,7 @@ class GripperController:
         self.hold_to_release_time = 0.6
         self.release_cmd_value = -0.8692137
         self.gripper_cmd_increment = 0.1
-    
+
     def step(self, value: float) -> float:
         self.debouncer.update(value)
         if self.debouncer.is_falling_edge:
@@ -29,7 +30,7 @@ class GripperController:
             if time.time() - self.pressed_time > self.hold_to_release_time:
                 self.gripper_cmd = self.release_cmd_value
         return self.gripper_cmd
-    
+
     def step(self, value_close: float, value_open: float) -> float:
         # Triggers are 0 at rest and 1 when fully pulled.
         # Left closes, right opens. A released trigger must not send a command.

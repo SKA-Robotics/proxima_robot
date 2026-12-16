@@ -1,6 +1,7 @@
-from setuptools import find_packages, setup
 import os
 from glob import glob
+
+from setuptools import find_packages, setup
 
 package_name = 'proxima_telop'
 
@@ -9,8 +10,7 @@ setup(
     version='0.0.0',
     packages=find_packages(exclude=['test']),
     data_files=[
-        ('share/ament_index/resource_index/packages',
-            ['resource/' + package_name]),
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
         (
@@ -32,7 +32,7 @@ setup(
     entry_points={
         'console_scripts': [
             'joystick_control = proxima_telop.joystick_control:main',
-            'ros_joy_receiver = proxima_telop.ros_joy_receiver:main'
+            'ros_joy_receiver = proxima_telop.ros_joy_receiver:main',
         ],
     },
 )

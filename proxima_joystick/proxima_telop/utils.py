@@ -74,11 +74,11 @@ class Debouncing:
         self.is_falling_edge = False
 
     def update(self, value):
-        if self.state == False and value > self.threshold_high:
+        if not self.state and value > self.threshold_high:
             self.state = True
             self.is_rising_edge = True
             self.is_falling_edge = False
-        elif self.state == True and value < self.threshold_low:
+        elif self.state and value < self.threshold_low:
             self.state = False
             self.is_rising_edge = False
             self.is_falling_edge = True

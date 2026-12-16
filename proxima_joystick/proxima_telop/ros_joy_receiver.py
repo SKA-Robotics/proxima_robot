@@ -9,7 +9,6 @@ class RosJoyReceiver(Node):
     def __init__(self, topic: str):
         super().__init__('ros_joy_receiver')
         self.subscription = self.create_subscription(Joy, topic, self.joy_callback, 10)
-        self.subscription
 
         self.callback = None
 

@@ -22,7 +22,9 @@ def generate_launch_description():
                 'hw',
                 default_value='mock_components',
                 choices=['mock_components', 'moteus', 'real'],
-                description='mock_components: wszystko mock | moteus: joint 1-3 sprzet | real: joint 1-6 sprzet',
+                description='mock_components: wszystko mock | ' \
+                'moteus: joint 1-3 sprzet | ' \
+                'real: joint 1-6 sprzet',
             ),
             OpaqueFunction(function=launch_setup),
         ]

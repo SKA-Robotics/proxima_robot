@@ -3,7 +3,8 @@
 Użycie:
   ros2 launch proxima_manip_bringup proxima_manip.launch.py
   ros2 launch proxima_manip_bringup proxima_manip.launch.py ros2_control_hardware_type:=moteus
-  ros2 launch proxima_manip_bringup proxima_manip.launch.py ros2_control_hardware_type:=mock_components use_rviz:=true
+  ros2 launch proxima_manip_bringup proxima_manip.launch.py \
+        ros2_control_hardware_type:=mock_components use_rviz:=true
 
 ros2_control_hardware_type:
   real            - joint_1-3 moteusy (fdcanusb / socketcan), joint_4-6 Dynamixele przez CAN (can0)
@@ -29,7 +30,9 @@ def generate_launch_description():
             'ros2_control_hardware_type',
             default_value='real',
             choices=['real', 'moteus', 'mock_components'],
-            description='real: joint 1-6 sprzęt | moteus: joint 1-3 sprzęt | mock_components: mock',
+            description='real: joint 1-6 sprzęt | ' \
+            'moteus: joint 1-3 sprzęt | ' \
+            'mock_components: mock',
         ),
         DeclareLaunchArgument(
             'use_sim_time',

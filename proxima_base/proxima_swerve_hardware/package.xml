@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>proxima_swerve_hardware</name>
+  <version>0.0.1</version>
+  <description>ros2_control hardware interface for MAB Robotics MD drives (CANdle) on the Proxima swerve base</description>
+  <maintainer email="szymon.wilczek03@gmail.com">Szymon Wilczek</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake_auto</buildtool_depend>
+
+  <!-- FetchContent pobiera CANdle-SDK z GitHuba podczas konfiguracji CMake -->
+  <build_depend>git</build_depend>
+
+  <depend>hardware_interface</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>pluginlib</depend>
+  <!-- candlelib komunikuje się z CANdle przez libusb -->
+  <depend>libusb-1.0-dev</depend>
+
+  <!-- testing/: launch do testu samego hardware interface -->
+  <exec_depend>proxima_description</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>forward_command_controller</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <!-- testing/gui/swerve_command_gui.py (ament_index_python używa też test/) -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>controller_manager_msgs</exec_depend>
+  <exec_depend>python_qt_binding</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+
+  <!-- test/test_swerve_xacro.py -->
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,6 +1,6 @@
 # proxima_robot
 
-ROS 2 (Jazzy) packages for the Proxima rover
+ROS 2 (Jazzy) packages for the Proxima rover.
 
 ## Packages
 

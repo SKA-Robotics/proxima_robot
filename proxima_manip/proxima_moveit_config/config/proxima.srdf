@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot name="proxima">
+    <group name="arm">
+        <chain base_link="root_link" tip_link="tcp_connector"/>
+    </group>
+    <group name="gripper">
+        <link name="gripper_left"/>
+        <link name="gripper_right"/>
+    </group>
+    <group name="arm_with_gripper">
+        <group name="arm"/>
+        <group name="gripper"/>
+    </group>
+    <group_state name="home" group="arm">
+        <joint name="joint_1" value="0"/>
+        <joint name="joint_2" value="0"/>
+        <joint name="joint_3" value="0"/>
+        <joint name="joint_4" value="0"/>
+        <joint name="joint_5" value="0.52"/>
+        <joint name="joint_6" value="0"/>
+    </group_state>
+    <end_effector name="gripper" parent_link="tcp_connector" group="gripper" parent_group="arm"/>
+    <disable_collisions link1="gripper_left" link2="gripper_right" reason="Never"/>
+    <disable_collisions link1="gripper_left" link2="link_1" reason="Never"/>
+    <disable_collisions link1="gripper_left" link2="link_2" reason="Never"/>
+    <disable_collisions link1="gripper_left" link2="link_3" reason="Never"/>
+    <disable_collisions link1="gripper_left" link2="link_4" reason="Never"/>
+    <disable_collisions link1="gripper_left" link2="link_5" reason="Never"/>
+    <disable_collisions link1="gripper_left" link2="root_link" reason="Never"/>
+    <disable_collisions link1="gripper_left" link2="tcp_connector" reason="Adjacent"/>
+    <disable_collisions link1="gripper_left" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="gripper_right" link2="link_1" reason="Never"/>
+    <disable_collisions link1="gripper_right" link2="link_2" reason="Never"/>
+    <disable_collisions link1="gripper_right" link2="link_3" reason="Never"/>
+    <disable_collisions link1="gripper_right" link2="link_4" reason="Never"/>
+    <disable_collisions link1="gripper_right" link2="link_5" reason="Never"/>
+    <disable_collisions link1="gripper_right" link2="root_link" reason="Never"/>
+    <disable_collisions link1="gripper_right" link2="tcp_connector" reason="Adjacent"/>
+    <disable_collisions link1="gripper_right" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="link_1" link2="link_2" reason="Adjacent"/>
+    <disable_collisions link1="link_1" link2="link_3" reason="Never"/>
+    <disable_collisions link1="link_1" link2="link_4" reason="Never"/>
+    <disable_collisions link1="link_1" link2="link_5" reason="Never"/>
+    <disable_collisions link1="link_1" link2="root_link" reason="Adjacent"/>
+    <disable_collisions link1="link_1" link2="tcp_connector" reason="Never"/>
+    <disable_collisions link1="link_1" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="link_2" link2="link_3" reason="Adjacent"/>
+    <disable_collisions link1="link_2" link2="link_4" reason="Never"/>
+    <disable_collisions link1="link_2" link2="link_5" reason="Never"/>
+    <disable_collisions link1="link_2" link2="tcp_connector" reason="Never"/>
+    <disable_collisions link1="link_2" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="link_3" link2="link_4" reason="Adjacent"/>
+    <disable_collisions link1="link_3" link2="link_5" reason="Never"/>
+    <disable_collisions link1="link_3" link2="root_link" reason="Never"/>
+    <disable_collisions link1="link_3" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="link_4" link2="link_5" reason="Adjacent"/>
+    <disable_collisions link1="link_4" link2="root_link" reason="Never"/>
+    <disable_collisions link1="link_4" link2="tcp_connector" reason="Never"/>
+    <disable_collisions link1="link_4" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="link_5" link2="root_link" reason="Never"/>
+    <disable_collisions link1="link_5" link2="tcp_connector" reason="Adjacent"/>
+    <disable_collisions link1="link_5" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="root_link" link2="tcp_connector" reason="Never"/>
+    <disable_collisions link1="root_link" link2="wrist_camera" reason="Never"/>
+    <disable_collisions link1="tcp_connector" link2="wrist_camera" reason="Adjacent"/>
+    <disable_collisions link1="link_2" link2="root_link" reason="User"/>
+</robot>

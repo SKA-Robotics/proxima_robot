@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<!--
+  Blok ros2_control bazy jezdnej (swerve) dla napędów MAB przez CANdle.
+
+  Każdy moduł swerve = 2 jointy z proxima_base.urdf.xacro:
+    <prefix>_swerve_joint : skręt (MD20), command position, state position + velocity
+    <prefix>_wheel_joint  : koło  (MD80), command velocity, state position + velocity
+
+  Które moduły i jakie CAN ID: config/swerve_modules.yaml (przekazany jako słownik `modules`).
+  Hardware interface sam liczy napędy na podstawie jointów wpisanych tutaj.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="swerve_module_interfaces"
+               params="prefix steer_can_id drive_can_id steer_direction:=1 drive_direction:=1">
+    <joint name="${prefix}_swerve_joint">
+      <param name="can_id">${steer_can_id}</param>
+      <param name="direction">${steer_direction}</param>
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="${prefix}_wheel_joint">
+      <param name="can_id">${drive_can_id}</param>
+      <param name="direction">${drive_direction}</param>
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Jeden moduł, jeśli jest wpisany w `modules` (wpisy z YAML) -->
+  <xacro:macro name="swerve_module_if_present" params="prefix modules">
+    <xacro:if value="${prefix in modules}">
+      <xacro:swerve_module_interfaces
+        prefix="${prefix}"
+        steer_can_id="${modules[prefix]['steer_can_id']}"
+        drive_can_id="${modules[prefix]['drive_can_id']}"
+        steer_direction="${modules[prefix].get('steer_direction', 1)}"
+        drive_direction="${modules[prefix].get('drive_direction', 1)}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="proxima_base_ros2_control"
+               params="name use_mock_hardware modules candle_serial:='' can_datarate:=2M">
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <xacro:if value="${use_mock_hardware}">
+          <!-- Test bez sprzętu: sprawdza URDF, launch i kontrolery -->
+          <plugin>mock_components/GenericSystem</plugin>
+          <param name="calculate_dynamics">true</param>
+        </xacro:if>
+        <xacro:unless value="${use_mock_hardware}">
+          <plugin>proxima_swerve_hardware/MabSystem</plugin>
+          <!-- Numer seryjny CANdle (candletool candle discover); bez parametru = pierwszy znaleziony -->
+          <xacro:if value="${candle_serial != ''}">
+            <param name="candle_serial">${candle_serial}</param>
+          </xacro:if>
+          <!-- Musi zgadzać się z configiem napędów: 1M, 2M, 5M albo 8M -->
+          <param name="can_datarate">${can_datarate}</param>
+        </xacro:unless>
+      </hardware>
+
+      <xacro:swerve_module_if_present prefix="front_left" modules="${modules}"/>
+      <xacro:swerve_module_if_present prefix="front_right" modules="${modules}"/>
+      <xacro:swerve_module_if_present prefix="back_left" modules="${modules}"/>
+      <xacro:swerve_module_if_present prefix="back_right" modules="${modules}"/>
+    </ros2_control>
+  </xacro:macro>
+
+</robot>

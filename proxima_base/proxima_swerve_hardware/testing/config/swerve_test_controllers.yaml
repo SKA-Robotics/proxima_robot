@@ -1,0 +1,41 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz - na test dwóch napędów w zupełności wystarczy
+
+    # Domyślnie ros2_control_node kończy się, gdy sprzęt nie wstanie (np. brak CANdle).
+    # Do debugowania odkomentuj: proces zostaje, komponent jest 'unconfigured', a po poprawce
+    #   ros2 control set_hardware_component_state ProximaSwerveSystem active
+    # hardware_components_initial_state:
+    #   shutdown_on_initial_state_failure: false
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # Proste "rury" topic -> command interface, bez żadnej kinematyki swerve.
+    # Launch ładuje je jako NIEAKTYWNE; włączasz ręcznie:
+    #   ros2 control switch_controllers --activate steer_position_controller wheel_velocity_controller
+    steer_position_controller:
+      type: forward_command_controller/ForwardCommandController
+
+    wheel_velocity_controller:
+      type: forward_command_controller/ForwardCommandController
+
+# Listy jointów muszą odpowiadać modułom z proxima_description/config/swerve_modules.yaml
+# (joint spoza <ros2_control> = kontroler nie przejdzie configure).
+steer_position_controller:
+  ros__parameters:
+    joints:
+      - front_left_swerve_joint
+      - front_right_swerve_joint
+      - back_right_swerve_joint
+      - back_left_swerve_joint
+    interface_name: position
+
+wheel_velocity_controller:
+  ros__parameters:
+    joints:
+      - front_left_wheel_joint
+      - front_right_wheel_joint
+      - back_right_wheel_joint
+      - back_left_wheel_joint
+    interface_name: velocity

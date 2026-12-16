@@ -10,7 +10,7 @@
   <xacro:property name="manipulator_mount_rpy" value="0 0 0"/>
 
   <xacro:unless value="$(arg manipulator_only)">
-    <xacro:include filename="$(find proxima_description)/urdf/proxima_base.urdf.xacro"/>
+    <xacro:include filename="$(find proxima_description)/urdf/mobile_bases/proxima_base.urdf.xacro"/>
   </xacro:unless>
 
   <xacro:if value="${manipulator == '6DOF'}">

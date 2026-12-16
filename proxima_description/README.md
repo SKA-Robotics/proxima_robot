@@ -8,9 +8,9 @@ collision meshes, and inertial parameters.
 | Directory          | Contents |
 |--------------------|----------|
 | [robots](robots)   | Top-level `.xacro` files, the entry points passed to `xacro`. The rover model is `proxima.urdf.xacro`. |
-| [urdf](urdf)       | Macros and component descriptions included by the top-level files: `manipulators/`, `mobile_bases/`, `oak-d-sr/`. |
+| [urdf](urdf)       | Macros and component descriptions included by the top-level files: `manipulators/`, `mobile_bases/`, `oak-d-sr/`. `mobile_bases/` holds the swerve base: `proxima_base.urdf.xacro` (links, joints) and `proxima_base.ros2_control.xacro` (`<ros2_control>` macro (MAB drives, see [proxima_swerve_hardware](../proxima_base/proxima_swerve_hardware)). |
 | [meshes](meshes)   | Visual and collision meshes (`.stl`). |
-| [config](config)   | Mechanical dimensions, inertial parameters and RViz configuration. |
+| [config](config)   | Mechanical dimensions, inertial parameters and RViz configuration. `swerve_modules.yaml` holds the CAN IDs of the swerve drives. |
 | [launch](launch)   | Launch files. |
 
 ## Model arguments

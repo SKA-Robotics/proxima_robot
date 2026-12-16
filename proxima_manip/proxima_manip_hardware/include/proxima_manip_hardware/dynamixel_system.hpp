@@ -1,7 +1,6 @@
 #ifndef PROXIMA_MANIP_HARDWARE__DYNAMIXEL_SYSTEM_HPP_
 #define PROXIMA_MANIP_HARDWARE__DYNAMIXEL_SYSTEM_HPP_
 
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -16,9 +15,23 @@
 namespace proxima_manip_hardware
 {
 
+struct DynamixelJoint
+{
+  int servo_id = -1;
+  double command_position = 0.0;
+  double state_position = 0.0;
+  double state_velocity = 0.0;
+  bool got_report = false;
+  std::string joint_name;
+  std::string model;
+};
+
 class DynamixelSystem : public hardware_interface::SystemInterface
 {
 public:
+  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
+  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
+
   hardware_interface::CallbackReturn on_init(
     const hardware_interface::HardwareComponentInterfaceParams & params) override;
 
@@ -45,6 +58,13 @@ public:
 
   hardware_interface::return_type write(
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
+
+private:
+  void read_frames();
+
+  int can_socket_ = -1;
+  std::string port_name_;
+  std::vector<DynamixelJoint> joints_;
 };
 
 }  // namespace proxima_manip_hardware

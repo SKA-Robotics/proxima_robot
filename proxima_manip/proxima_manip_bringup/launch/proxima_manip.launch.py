@@ -30,8 +30,8 @@ def generate_launch_description():
             'ros2_control_hardware_type',
             default_value='real',
             choices=['real', 'moteus', 'mock_components'],
-            description='real: joint 1-6 sprzęt | ' \
-            'moteus: joint 1-3 sprzęt | ' \
+            description='real: joint 1-6 sprzęt | '
+            'moteus: joint 1-3 sprzęt | '
             'mock_components: mock',
         ),
         DeclareLaunchArgument(

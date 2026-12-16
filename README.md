@@ -8,10 +8,11 @@ Each package and each group directory has its own `README.md` with details.
 
 | Package | Description |
 |---------|-------------|
-| [proxima_bringup](proxima_bringup) | Launch files and controller configuration for the real or mocked robot. |
+| [proxima_bringup](proxima_bringup) | Launch file for the whole robot: base (`/base`), manipulator (`/manip`) and the full robot description. |
 | [proxima_description](proxima_description) | URDF/Xacro model of the rover, meshes and physical parameters. |
 | [proxima_manip_hardware](proxima_manip/proxima_manip_hardware) | ros2_control hardware interfaces for the manipulator (moteus, Dynamixel). |
 | [proxima_moveit_config](proxima_manip/proxima_moveit_config) | MoveIt configuration for the manipulator. |
+| [proxima_base_bringup](proxima_base/proxima_base_bringup) | Launch file for the swerve base, with its own controller_manager. |
 | [proxima_swerve_controller](proxima_base/proxima_swerve_controller) | ros2_control controller for the swerve drive. |
 | [proxima_swerve_hardware](proxima_base/proxima_swerve_hardware) | ros2_control hardware interfaces for the mobile base (MAB Robotics). |
 | [proxima_navigation](proxima_navigation) | Nav2 configuration. |

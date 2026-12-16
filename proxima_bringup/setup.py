@@ -1,5 +1,5 @@
-import os
 from glob import glob
+import os
 
 from setuptools import find_packages, setup
 
@@ -23,6 +23,6 @@ setup(
     zip_safe=True,
     maintainer='smuchars',
     maintainer_email='mucharski.selim@gmail.com',
-    description='Bringup package for Proxima robot',
+    description='Bringup of the whole Proxima robot: base, manipulator, full robot description',
     license='Apache License 2.0',
 )

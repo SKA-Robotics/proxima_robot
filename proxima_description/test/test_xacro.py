@@ -1,9 +1,9 @@
 import os
 import xml.etree.ElementTree as ET
 
+from ament_index_python.packages import get_package_share_directory
 import pytest
 import xacro
-from ament_index_python.packages import get_package_share_directory
 
 PACKAGE = 'proxima_description'
 
@@ -76,7 +76,8 @@ def test_single_tree(robot):
 def test_meshes_exist(robot):
     for mesh in robot.iter('mesh'):
         uri = mesh.get('filename')
-        assert uri.startswith('package://'), f'mesh is not a package:// URI: {uri}'
-        package, _, relative = uri[len('package://') :].partition('/')
+        prefix = 'package://'
+        assert uri.startswith(prefix), f'mesh is not a package:// URI: {uri}'
+        package, _, relative = uri.removeprefix(prefix).partition('/')
         path = os.path.join(get_package_share_directory(package), relative)
         assert os.path.isfile(path), f'missing mesh: {uri}'

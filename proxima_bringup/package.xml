@@ -3,9 +3,21 @@
 <package format="3">
   <name>proxima_bringup</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>
+    Bringup of the whole Proxima robot: the base and manipulator bringups (two controller managers,
+    /base and /manip) and the full robot description on /robot_description.
+  </description>
   <maintainer email="mucharski.selim@gmail.com">smuchars</maintainer>
-  <license>TODO: License declaration</license>
+  <license>Apache-2.0</license>
+
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>proxima_base_bringup</exec_depend>
+  <exec_depend>proxima_description</exec_depend>
+  <exec_depend>proxima_manip_bringup</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

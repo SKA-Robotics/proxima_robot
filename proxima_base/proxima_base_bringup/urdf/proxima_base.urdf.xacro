@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="proxima">
+
+  <xacro:arg name="ros2_control_hardware_type" default="mock_components"/>
+  <xacro:arg name="candle_serial" default=""/>
+  <xacro:arg name="can_datarate" default="2M"/>
+  <xacro:arg name="modules_file" default="$(find proxima_description)/config/swerve_modules.yaml"/>
+
+  <xacro:property name="hardware_type" value="$(arg ros2_control_hardware_type)"/>
+  <xacro:if value="${hardware_type not in ['real', 'mock_components']}">
+    <xacro:error message="ros2_control_hardware_type: 'real' albo 'mock_components', jest '${hardware_type}'"/>
+  </xacro:if>
+
+  <xacro:include filename="$(find proxima_description)/robots/proxima.urdf.xacro"/>
+  <xacro:include filename="$(find proxima_description)/urdf/mobile_bases/proxima_base.ros2_control.xacro"/>
+
+  <xacro:proxima_base_ros2_control
+    name="ProximaSwerveSystem"
+    use_mock_hardware="${hardware_type == 'mock_components'}"
+    modules="${xacro.load_yaml('$(arg modules_file)')}"
+    candle_serial="$(arg candle_serial)"
+    can_datarate="$(arg can_datarate)"/>
+
+</robot>

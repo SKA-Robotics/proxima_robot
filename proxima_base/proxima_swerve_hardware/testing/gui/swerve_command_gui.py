@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""GUI z suwakami dla kontrolerów testowych swerve (forward_command_controller).
+"""
+GUI z suwakami dla kontrolerów testowych swerve (forward_command_controller).
 
 Jointy i interfejs (position / velocity) każdego kontrolera pochodzą z pliku parametrów
 controller_managera (domyślnie testing/config/swerve_test_controllers.yaml). Dzięki temu kolejność
@@ -26,8 +27,6 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 
-import rclpy
-import yaml
 from ament_index_python.packages import get_package_share_directory
 from controller_manager_msgs.srv import ListControllers, SwitchController
 from python_qt_binding.QtCore import Qt, QTimer
@@ -44,6 +43,7 @@ from python_qt_binding.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+import rclpy
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
@@ -51,6 +51,7 @@ from rclpy.signals import SignalHandlerOptions
 from rclpy.utilities import remove_ros_args
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray, String
+import yaml
 
 PACKAGE = 'proxima_swerve_hardware'
 DEFAULT_CONTROLLERS = ['steer_position_controller', 'wheel_velocity_controller']
@@ -511,7 +512,7 @@ class CommandWindow(QMainWindow):
                 sent = True
         return sent
 
-    def closeEvent(self, event):  # noqa: N802 - nazwa z Qt
+    def closeEvent(self, event):
         if self.stop_wheels():
             time.sleep(0.2)  # niech zera wyjdą, zanim proces się zamknie
         event.accept()

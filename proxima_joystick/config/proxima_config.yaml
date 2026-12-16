@@ -55,11 +55,11 @@ halt_all_joints_in_joint_mode: false
 halt_all_joints_in_cartesian_mode: false
 
 ## Topic names
-cartesian_command_in_topic: /servo_node/delta_twist_cmds  # Topic for incoming Cartesian twist commands
-joint_command_in_topic: /servo_node/delta_joint_cmds  # Topic for incoming joint angle commands
-joint_topic: /joint_states  # Get joint states from this topic
+cartesian_command_in_topic: /manip/servo_node/delta_twist_cmds  # Topic for incoming Cartesian twist commands
+joint_command_in_topic: /manip/servo_node/delta_joint_cmds  # Topic for incoming joint angle commands
+joint_topic: /manip/joint_states  # Get joint states from this topic
 status_topic: ~/status  # Publish status to this topic
-command_out_topic: /arm_controller/joint_trajectory  # Publish outgoing commands here
+command_out_topic: /manip/arm_controller/joint_trajectory  # Publish outgoing commands here
 
 ## Collision checking for the entire robot body
 check_collisions: true  # Check collisions?
@@ -90,6 +90,6 @@ twist_cmd_frame_id: "tcp_connector"
 # ROS topic names
 joy_topic: "/joy"
 pose_topic: "/pose_cmd"
-gripper_cmd_topic: "/grip_action_controller/gripper_cmd"
+gripper_cmd_topic: "/manip/grip_action_controller/gripper_cmd"
 preset_request_topic: "/preset_request"
-mobile_base_cmd_topic: "/cmd_vel_joy"
+mobile_base_cmd_topic: "/base/proxima_swerve_controller/cmd_vel"

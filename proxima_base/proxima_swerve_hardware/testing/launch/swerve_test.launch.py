@@ -1,4 +1,5 @@
-"""Test bazy jezdnej swerve (napędy MAB przez CANdle) z ros2_control.
+"""
+Test bazy jezdnej swerve (napędy MAB przez CANdle) z ros2_control.
 
 Użycie:
   ros2 launch proxima_swerve_hardware swerve_test.launch.py
@@ -17,7 +18,12 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, RegisterEventHandler
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
-from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import (
+    Command,
+    FindExecutable,
+    LaunchConfiguration,
+    PathJoinSubstitution,
+)
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare

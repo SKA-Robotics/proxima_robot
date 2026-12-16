@@ -27,20 +27,21 @@ class ManipConfig:
 
     # ROS params
     joy_topic: str = '/joy'
-    cartesian_command_in_topic: str = '/servo_node/delta_twist_cmds'
-    joint_command_in_topic: str = '/servo_node/delta_joint_cmds'
+    cartesian_command_in_topic: str = '/manip/servo_node/delta_twist_cmds'
+    joint_command_in_topic: str = '/manip/servo_node/delta_joint_cmds'
     pose_topic: str = '/pose_cmd'
-    joint_topic: str = '/joint_states'
+    joint_topic: str = '/manip/joint_states'
     preset_request_topic: str = '/preset_request'
-    mobile_base_cmd_topic: str = '/cmd_vel_joy'
-    gripper_cmd_topic: str = '/grip_action_controller/gripper_cmd'
+    mobile_base_cmd_topic: str = '/base/proxima_swerve_controller/cmd_vel'
+    gripper_cmd_topic: str = '/manip/grip_action_controller/gripper_cmd'
 
 
 DEFAULT_CONFIG = ManipConfig()
 
 
 def _param(node: Node, name: str, default):
-    """Declare a parameter on the node and return its value.
+    """
+    Declare a parameter on the node and return its value.
 
     A value passed at startup (launch file or ``--ros-args -p``) replaces
     *default*. Declaring twice is avoided so this can be called after the
@@ -52,7 +53,8 @@ def _param(node: Node, name: str, default):
 
 
 def load_ros_params(node: Node) -> ManipConfig:
-    """Load manipulator configuration from this node's ROS 2 parameters.
+    """
+    Load manipulator configuration from this node's ROS 2 parameters.
 
     Missing parameters keep the defaults from ``ManipConfig``. Pass the
     joystick node; Jazzy has no global parameter server.

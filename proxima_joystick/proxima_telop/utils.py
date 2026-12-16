@@ -42,14 +42,14 @@ class JoystickTranslator:
         self.BUTTONS_ID: dict = JOYSTICK_DATA['buttons']
 
     def translate(self, data):
-        inputs = dict((name, data['buttons'][id]) for name, id in self.BUTTONS_ID.items())
+        inputs = {name: data['buttons'][idx] for name, idx in self.BUTTONS_ID.items()}
         inputs.update(
-            dict(
-                (name, data['axes'][id])
-                for name, id in self.AXES_ID.items()
+            {
+                name: data['axes'][idx]
+                for name, idx in self.AXES_ID.items()
                 if name
                 not in ('left_trigger', 'right_trigger', 'dpad_horizontal', 'dpad_vertical')
-            )
+            }
         )
 
         # Triggers rest at +1 and go to -1 when pulled.

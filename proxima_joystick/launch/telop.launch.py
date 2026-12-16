@@ -30,7 +30,6 @@
 # Author: Felix Exner
 import os
 
-import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -38,6 +37,7 @@ from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from moveit_configs_utils import MoveItConfigsBuilder
+import yaml
 
 
 def load_yaml(package_name, file_path):
@@ -50,14 +50,10 @@ def load_yaml(package_name, file_path):
 def generate_launch_description():
     launch_servo = LaunchConfiguration('launch_servo')
     use_sim_time = LaunchConfiguration('use_sim_time')
-    ros2_control_hardware_type = LaunchConfiguration('ros2_control_hardware_type')
 
     moveit_config = (
         MoveItConfigsBuilder('proxima', package_name='proxima_moveit_config')
-        .robot_description(
-            file_path='config/proxima.urdf.xacro',
-            mappings={'ros2_control_hardware_type': ros2_control_hardware_type},
-        )
+        .robot_description(file_path='config/proxima.urdf.xacro')
         .robot_description_semantic(file_path='config/proxima.srdf')
         .robot_description_kinematics(file_path='config/kinematics.yaml')
         .joint_limits(file_path='config/joint_limits.yaml')
@@ -75,6 +71,7 @@ def generate_launch_description():
         package='moveit_servo',
         executable='servo_node',
         name='servo_node',
+        namespace='manip',
         condition=IfCondition(launch_servo),
         parameters=[
             acceleration_filter_update_period,
@@ -118,11 +115,6 @@ def generate_launch_description():
                 'launch_servo',
                 default_value='true',
                 description='Start moveit_servo next to the joystick.',
-            ),
-            DeclareLaunchArgument(
-                'ros2_control_hardware_type',
-                default_value='real',
-                description='Must match proxima_demo.launch.py.',
             ),
             DeclareLaunchArgument(
                 'use_sim_time',

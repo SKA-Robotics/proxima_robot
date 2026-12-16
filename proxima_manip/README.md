@@ -1,6 +1,12 @@
 # proxima_manip
 Pakiety ROS 2 do sterowania manipulatorem łazika Proxima: interfejsy sprzętowe ros2_control (moteus, Dynamixel), konfiguracja MoveIt, pliki launch i firmware Dynamixeli.
 
+Manipulator działa w namespace `/manip`, z własnym controller_managerem (`/manip/controller_manager`).
+Baza ma swój w `/base` ([proxima_base_bringup](../proxima_base/proxima_base_bringup)). Tematy
+manipulatora mają prefiks `/manip/` (`/manip/joint_states`, `/manip/arm_controller/...`,
+`/manip/servo_node/...`), TF jest globalne. Cały robot (baza + manipulator) startuje z
+[proxima_bringup](../proxima_bringup).
+
 ## Test manipulatora
 
 Stan kodu: Działa
@@ -37,7 +43,7 @@ Sprawdza, czy URDF, launch i kontrolery działają:
 
 Terminal 1:
 ```bash
-ros2 launch proxima_manip_bringup proxima_manip.launch.py ros2_control_hardware_type:=mock_components use_rviz:=true
+ros2 launch proxima_manip_bringup proxima_manip.launch.py use_mock:=true use_rviz:=true
 ```
 
 ### 1.b Test z silnikami
@@ -68,7 +74,7 @@ joint_state_broadcaster i JTC powinny być active (też inny terminal)
 
 ```bash
 source install/setup.bash
-ros2 control list_controllers
+ros2 control list_controllers -c /manip/controller_manager
 ```
 
 ### 2a. Sterowanie padem (tak samo dla sprzętu fizycznego i w rviz)
@@ -81,7 +87,7 @@ ros2 launch proxima_telop telop.launch.py use_sim_time:=false
 Terminal (ustawienie trybu jointów):
 ```bash
 source install/setup.bash
-ros2 service call /servo_node/switch_command_type moveit_msgs/srv/ServoCommandType "{command_type: 0}"
+ros2 service call /manip/servo_node/switch_command_type moveit_msgs/srv/ServoCommandType "{command_type: 0}"
 ```
 
 Na padzie trojkąt + L2
@@ -89,12 +95,17 @@ Na padzie trojkąt + L2
 Do sprawdzenia, czy pad działa:
 ```bash
 ros2 topic echo /joy
-ros2 topic echo /servo_node/delta_joint_cmds
-ros2 topic echo /servo_node/delta_twist_cmds
+ros2 topic echo /manip/servo_node/delta_joint_cmds
+ros2 topic echo /manip/servo_node/delta_twist_cmds
 ```
 
 ### 2b. Planowanie ruchu w rviz
 Pad musi być odłączony od komputera
+
+RViz z MoveIt startuje z `use_rviz:=true`. Do już działającego systemu (`proxima_manip.launch.py` albo `proxima_bringup`) można go dołączyć osobno:
+```bash
+ros2 launch proxima_manip_bringup moveit_rviz.launch.py
+```
 
 * W zakładce joints ustawiamy docelowe pozycje jointów
 * W zakładce planning klikamy Plan + Execute

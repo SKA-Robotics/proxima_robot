@@ -8,7 +8,25 @@ select = [
   "I",
   "B",
   "UP",
+  "A",
+  "C4",
+  "Q",
+  "D",
 ]
+ignore = [
+  "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107",
+  "D203", "D212", "D404",
+]
+
+[lint.isort]
+force-sort-within-sections = true
+order-by-type = false
+case-sensitive = false
+no-lines-before = ["first-party", "local-folder"]
+known-third-party = ["proxima_*"]
+
+[lint.flake8-quotes]
+inline-quotes = "single"
 
 [format]
 quote-style = "single"

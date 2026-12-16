@@ -19,7 +19,9 @@
 // - wheel speed projected onto the measured wheel direction instead of a clamped cos() scale,
 // - steering homing to 0 after activation, deactivation stops the wheels and keeps the steering,
 // - NaN-safe state reads, cmd_vel_timeout default 0.5 s, odometry time step restarted on
-//   activation.
+//   activation,
+// - robot velocity ramp (TwistLimiter, all axes together), steering speed limit, robot braking
+//   (from standstill: wheels waiting) while the steering is far from its target.
 
 #include "proxima_swerve_controller/proxima_swerve_controller.hpp"
 
@@ -52,6 +54,10 @@ constexpr double kPi = 3.14159265358979323846;
 
 // How often (ms) an unfinished homing is reported after its timeout
 constexpr int HOMING_ERROR_LOG_PERIOD_MS = 2000;
+
+// After this long (s) of wheels waiting for the steering, the wait is reported (every 2 s)
+constexpr double STEERING_WAIT_WARNING_S = 2.0;
+constexpr int STEERING_WAIT_LOG_PERIOD_MS = 2000;
 
 const std::array<const char *, 4> MODULE_LABELS = {
   {"front_left", "front_right", "rear_left", "rear_right"}};
@@ -191,10 +197,32 @@ CallbackReturn ProximaSwerveController::on_configure(
         steering_limits_.min_angle, steering_limits_.max_angle);
     }
 
+    // A comparison with NaN (not set) is false
+    if (params_.steering_resume_tolerance > params_.steering_alignment_tolerance) {
+      RCLCPP_ERROR(
+        logger,
+        "steering_resume_tolerance (%.3f rad) must not be larger than "
+        "steering_alignment_tolerance (%.3f rad)",
+        params_.steering_resume_tolerance, params_.steering_alignment_tolerance);
+      return CallbackReturn::ERROR;
+    }
+    steering_resume_tolerance_ = std::isfinite(params_.steering_resume_tolerance)
+                                   ? params_.steering_resume_tolerance
+                                   : params_.steering_alignment_tolerance;
+
     // Reserve here so that on_activate does not need to grow the vector
     modules_.reserve(NUM_MODULES);
 
     cmd_vel_timeout_ = rclcpp::Duration::from_seconds(params_.cmd_vel_timeout);
+
+    TwistLimits twist_limits;
+    twist_limits.linear_max_velocity = params_.linear.max_velocity;
+    twist_limits.linear_max_acceleration = params_.linear.max_acceleration;
+    twist_limits.linear_max_deceleration = params_.linear.max_deceleration;
+    twist_limits.angular_max_velocity = params_.angular.max_velocity;
+    twist_limits.angular_max_acceleration = params_.angular.max_acceleration;
+    twist_limits.angular_max_deceleration = params_.angular.max_deceleration;
+    twist_limiter_ = TwistLimiter(twist_limits);
 
     reset();
 
@@ -313,6 +341,10 @@ CallbackReturn ProximaSwerveController::on_activate(const rclcpp_lifecycle::Stat
   mode_ = Mode::kHoming;
   homing_elapsed_seconds_ = 0.0;
   restart_odometry_time_ = true;
+  // The robot starts from standstill: the velocity ramp starts at 0
+  twist_limiter_.reset();
+  wheels_wait_ = false;
+  steering_wait_seconds_ = 0.0;
 
   RCLCPP_INFO(
     logger, "Homing the steering to 0 at %.2f rad/s, driving starts when it is done.",
@@ -398,27 +430,91 @@ controller_interface::return_type ProximaSwerveController::update_and_write_comm
 
     // NaNs occur on initialization when the reference interfaces are not yet set
     if (std::isfinite(linear_x_cmd) && std::isfinite(linear_y_cmd) && std::isfinite(angular_cmd)) {
-      const auto target_command = swerve_drive_kinematics_.compute_wheel_commands(
-        linear_x_cmd, linear_y_cmd, angular_cmd, params_.wheel_radius);
+      const double dt = std::max(period.seconds(), 0.0);
+
+      // Robot velocity ramp: all three axes together, so the command keeps its direction
+      // (without linear.* / angular.* limits the command passes unchanged)
+      const PlanarTwist ramp_before = twist_limiter_.last();
+      const PlanarTwist twist = twist_limiter_.limit({linear_x_cmd, linear_y_cmd, angular_cmd}, dt);
 
       // If any wheel is too fast, slow all wheels down by the same factor,
       // so the robot keeps moving in the commanded direction.
-      double velocity_limit_scale = 1.0;
-      for (std::size_t i = 0; i < NUM_MODULES; i++) {
-        const double wheel_speed = std::abs(target_command[i].drive_velocity);
-        if (wheel_speed > max_wheel_speeds_[i]) {
-          velocity_limit_scale = std::min(velocity_limit_scale, max_wheel_speeds_[i] / wheel_speed);
+      const auto wheel_speed_scale = [this](const std::array<WheelCommand, NUM_MODULES> & command) {
+        double scale = 1.0;
+        for (std::size_t i = 0; i < NUM_MODULES; i++) {
+          const double wheel_speed = std::abs(command[i].drive_velocity);
+          if (wheel_speed > max_wheel_speeds_[i]) {
+            scale = std::min(scale, max_wheel_speeds_[i] / wheel_speed);
+          }
         }
-      }
+        return scale;
+      };
+
+      const auto target_command = swerve_drive_kinematics_.compute_wheel_commands(
+        twist.linear_x, twist.linear_y, twist.angular_z, params_.wheel_radius);
+      double velocity_limit_scale = wheel_speed_scale(target_command);
 
       // Steering inside its limits, wheel speed projected onto the measured wheel direction
       wheel_command = SwerveDriveKinematics::limit_wheel_commands(
         target_command, measured_steering_angles, previous_steering_angles_, steering_limits_,
         params_.min_wheel_speed);
 
+      // While any steering joint is still far from its target, the robot does not speed up or
+      // change its motion: it brakes along its current path (max_deceleration) and the steering
+      // turns to the new targets. From standstill this means the wheels wait. A wheel that is far
+      // from its target would push the robot in the direction it points at the moment.
+      std::size_t worst_module = 0;
+      for (std::size_t i = 1; i < NUM_MODULES; i++) {
+        if (wheel_command[i].steering_error > wheel_command[worst_module].steering_error) {
+          worst_module = i;
+        }
+      }
+      const double worst_steering_error = wheel_command[worst_module].steering_error;
+      // Hysteresis: once braking, go on until the error is clearly below the starting tolerance.
+      // With a single tolerance the braking would switch on and off in every update, because
+      // braking lets the steering catch up and speeding up moves its target away again.
+      // NaN tolerance: never wait
+      wheels_wait_ = worst_steering_error > (wheels_wait_ ? steering_resume_tolerance_
+                                                          : params_.steering_alignment_tolerance);
+      if (wheels_wait_) {
+        // The ramp continues from the braked motion: no jump when the steering is there
+        twist_limiter_.reset(ramp_before);
+        const PlanarTwist braked = twist_limiter_.limit({}, dt);
+        const auto braked_target = swerve_drive_kinematics_.compute_wheel_commands(
+          braked.linear_x, braked.linear_y, braked.angular_z, params_.wheel_radius);
+        const auto braked_command = SwerveDriveKinematics::limit_wheel_commands(
+          braked_target, measured_steering_angles, previous_steering_angles_, steering_limits_,
+          params_.min_wheel_speed);
+        // Steering targets stay those of the new motion, wheel speeds come from the braked one
+        for (std::size_t i = 0; i < NUM_MODULES; i++) {
+          wheel_command[i].drive_velocity = braked_command[i].drive_velocity;
+          wheel_command[i].drive_angular_velocity = braked_command[i].drive_angular_velocity;
+        }
+        velocity_limit_scale = wheel_speed_scale(braked_target);
+
+        steering_wait_seconds_ += dt;
+        if (steering_wait_seconds_ > STEERING_WAIT_WARNING_S) {
+          RCLCPP_WARN_THROTTLE(
+            logger, *get_node()->get_clock(), STEERING_WAIT_LOG_PERIOD_MS,
+            "The wheels have been waiting %.1f s for the steering: the %s module is %.3f rad from "
+            "its target (they drive again within %.3f rad).",
+            steering_wait_seconds_, MODULE_LABELS[worst_module], worst_steering_error,
+            steering_resume_tolerance_);
+        }
+      } else {
+        steering_wait_seconds_ = 0.0;
+      }
+
+      // Steering speed limit: approach the new angle in steps (NaN: send it at once)
+      const double max_steering_step = params_.steering_max_velocity * dt;
+
       for (std::size_t i = 0; i < NUM_MODULES; i++) {
         wheel_command[i].drive_velocity *= velocity_limit_scale;
         wheel_command[i].drive_angular_velocity *= velocity_limit_scale;
+        if (std::isfinite(max_steering_step)) {
+          wheel_command[i].steering_angle = move_towards(
+            previous_steering_angles_[i], wheel_command[i].steering_angle, max_steering_step);
+        }
         previous_steering_angles_[i] = wheel_command[i].steering_angle;
       }
     }

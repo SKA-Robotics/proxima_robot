@@ -14,13 +14,15 @@
 // Based on swerve_drive_controller.hpp from the swerve_drive_controller package
 // (https://github.com/nitin2606/ros2_controllers, branch feature/swerve-drive-controller).
 // Modified for the Proxima swerve base: steering limits, steering homing after activation,
-// wheel speed projected onto the measured wheel direction.
+// wheel speed projected onto the measured wheel direction, robot velocity ramp, steering speed
+// limit, robot braking while the steering is far from its target.
 
 #ifndef PROXIMA_SWERVE_CONTROLLER__PROXIMA_SWERVE_CONTROLLER_HPP_
 #define PROXIMA_SWERVE_CONTROLLER__PROXIMA_SWERVE_CONTROLLER_HPP_
 
 #include <array>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -33,6 +35,7 @@
 #include "nav_msgs/msg/odometry.hpp"
 #include "proxima_swerve_controller/proxima_swerve_controller_parameters.hpp"
 #include "proxima_swerve_controller/swerve_drive_kinematics.hpp"
+#include "proxima_swerve_controller/twist_limiter.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/state.hpp"
 #include "realtime_tools/realtime_publisher.hpp"
@@ -137,6 +140,14 @@ protected:
 
   Mode mode_ = Mode::kHoming;
   double homing_elapsed_seconds_ = 0.0;
+
+  // Ramp of the robot velocity command (linear.* / angular.* parameters), reset on activate
+  TwistLimiter twist_limiter_;
+  // Braking or waiting for the steering: starts above steering_alignment_tolerance, ends within
+  // steering_resume_tolerance
+  bool wheels_wait_ = false;
+  double steering_resume_tolerance_ = std::numeric_limits<double>::quiet_NaN();
+  double steering_wait_seconds_ = 0.0;
 
   std::shared_ptr<ParamListener> param_listener_;
   Params params_;

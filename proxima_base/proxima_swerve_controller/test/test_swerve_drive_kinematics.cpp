@@ -267,6 +267,36 @@ TEST(LimitWheelCommandTest, array_version_handles_every_wheel)
   EXPECT_NEAR(commands[3].drive_velocity, 0.0, TOLERANCE);
 }
 
+TEST(LimitWheelCommandTest, steering_error_is_the_distance_from_the_measured_angle)
+{
+  EXPECT_NEAR(limit(target(30.0), 10.0).steering_error, deg(20.0), TOLERANCE);
+  EXPECT_NEAR(limit(target(-30.0), 10.0).steering_error, deg(40.0), TOLERANCE);
+  EXPECT_NEAR(limit(target(10.0), 10.0).steering_error, 0.0, TOLERANCE);
+
+  // A flip: the wheel has the whole way from 90 to -75 degrees ahead of it
+  EXPECT_NEAR(limit(target(105.0), 90.0).steering_error, deg(165.0), TOLERANCE);
+}
+
+TEST(LimitWheelCommandTest, steering_error_is_measured_to_the_angle_inside_the_limits)
+{
+  // 92.9 degrees is outside the limits, the wheel is sent to 90: only 2 degrees to go, so the
+  // wheels do not wait for an angle the steering never gets to
+  EXPECT_NEAR(limit(target(92.9), 88.0).steering_error, deg(2.0), TOLERANCE);
+}
+
+TEST(LimitWheelCommandTest, stopped_wheel_has_no_steering_error)
+{
+  EXPECT_NEAR(limit(target(0.0, 0.0), 20.0, 0.3).steering_error, 0.0, TOLERANCE);
+}
+
+TEST(LimitWheelCommandTest, steering_error_without_measurement_uses_the_previous_angle)
+{
+  const auto command = SwerveDriveKinematics::limit_wheel_command(
+    target(20.0), std::numeric_limits<double>::quiet_NaN(), deg(10.0), LIMITS, MIN_WHEEL_SPEED);
+
+  EXPECT_NEAR(command.steering_error, deg(10.0), TOLERANCE);
+}
+
 TEST_F(SwerveDriveKinematicsTest, odometry_straight_line)
 {
   // 1 m/s forward for 10 x 0.1 s

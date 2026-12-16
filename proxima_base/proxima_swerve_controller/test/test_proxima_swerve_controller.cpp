@@ -485,6 +485,298 @@ TEST_F(ProximaSwerveControllerTest, robot_stops_when_command_is_too_old)
   }
 }
 
+TEST_F(ProximaSwerveControllerTest, negative_limit_is_rejected)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("linear.max_acceleration", rclcpp::ParameterValue(-0.5))}),
+    controller_interface::return_type::ERROR);
+}
+
+TEST_F(ProximaSwerveControllerTest, twist_ramp_speeds_the_wheels_up_gradually)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("linear.max_acceleration", rclcpp::ParameterValue(0.5))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+
+  // 0.5 m/s^2 * 0.01 s = 0.005 m/s per update, 0.005 m/s / 0.1 m = 0.05 rad/s
+  send_command_and_update(executor, 1.0, 0.0, 0.0);
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 0.05, 1e-9);
+  }
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 0.10, 1e-9);
+  }
+}
+
+TEST_F(ProximaSwerveControllerTest, twist_ramp_keeps_the_steering_of_the_full_command)
+{
+  // The turn could ramp much faster than the forward speed, but the axes ramp together
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("linear.max_acceleration", rclcpp::ParameterValue(0.5)),
+       rclcpp::Parameter("angular.max_acceleration", rclcpp::ParameterValue(10.0))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+
+  send_command_and_update(executor, 0.5, 0.0, 0.5);
+
+  // Already at the first, tiny step (1 % of the command) every wheel points where the full
+  // command needs it. The wheel speed is projected onto the measured steering, still at 0.
+  SwerveDriveKinematics kinematics;
+  kinematics.calculate_wheel_position(0.85, 0.75);
+  const auto full_command = kinematics.compute_wheel_commands(0.5, 0.0, 0.5, 0.1);
+  for (size_t i = 0; i < 4; i++) {
+    const double angle = full_command[i].steering_angle;
+    EXPECT_NEAR(steering_command(i), angle, 1e-9);
+    EXPECT_NEAR(
+      wheel_command(i), full_command[i].drive_angular_velocity / 100.0 * std::cos(angle), 1e-9);
+  }
+}
+
+TEST_F(ProximaSwerveControllerTest, twist_ramp_brakes_with_the_deceleration_limit_after_timeout)
+{
+  // No acceleration limit: the robot gets to 1 m/s at once, but brakes at 1 m/s^2
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("linear.max_deceleration", rclcpp::ParameterValue(1.0))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+
+  publish_twist_timestamped(command_time_, 1.0, 0.0, 0.0);
+  controller_->wait_for_twist(executor);
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.1));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 10.0, 1e-9);
+  }
+
+  // The command is too old: 1 m/s^2 * 0.01 s = 0.01 m/s less per update
+  run_update(command_time_ + rclcpp::Duration::from_seconds(1.0));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 9.9, 1e-9);
+  }
+  run_update(command_time_ + rclcpp::Duration::from_seconds(1.01));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 9.8, 1e-9);
+  }
+}
+
+TEST_F(ProximaSwerveControllerTest, steering_speed_limit_turns_the_steering_in_steps)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("steering_max_velocity", rclcpp::ParameterValue(1.0))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+
+  // Sideways: the target is 90 degrees, but the steering may move 1 rad/s * 0.01 s per update
+  send_command_and_update(executor, 0.0, 0.5, 0.0);
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(steering_command(i), 0.01, 1e-9);
+  }
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(steering_command(i), 0.02, 1e-9);
+  }
+
+  // When the steering is close, the last step ends exactly at the target
+  for (size_t i = 0; i < 4; i++) {
+    set_steering_state(i, PI / 2.0);
+  }
+  for (int step = 0; step < 200; step++) {
+    run_update(command_time_ + rclcpp::Duration::from_seconds(0.03));
+  }
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(steering_command(i), PI / 2.0, 1e-9);
+  }
+}
+
+TEST_F(ProximaSwerveControllerTest, wheels_wait_until_the_steering_is_aligned)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("steering_alignment_tolerance", rclcpp::ParameterValue(0.26))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+
+  // Sideways from straight wheels: the steering gets its target, the wheels stay
+  send_command_and_update(executor, 0.0, 0.5, 0.0);
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(steering_command(i), PI / 2.0, 1e-9);
+    EXPECT_NEAR(wheel_command(i), 0.0, 1e-9);
+  }
+
+  // 0.2 rad before the target is inside the tolerance: the wheels drive, projected
+  for (size_t i = 0; i < 4; i++) {
+    set_steering_state(i, PI / 2.0 - 0.2);
+  }
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 5.0 * std::cos(0.2), 1e-9);
+  }
+}
+
+TEST_F(ProximaSwerveControllerTest, waiting_ends_within_the_resume_tolerance)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("steering_alignment_tolerance", rclcpp::ParameterValue(0.26)),
+       rclcpp::Parameter("steering_resume_tolerance", rclcpp::ParameterValue(0.17))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+
+  const auto expect_wheels_with_steering_error = [this](double error, double wheel_velocity) {
+    for (size_t i = 0; i < 4; i++) {
+      set_steering_state(i, PI / 2.0 - error);
+    }
+    run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+    for (size_t i = 0; i < 4; i++) {
+      EXPECT_NEAR(wheel_command(i), wheel_velocity, 1e-9) << "steering error " << error;
+    }
+  };
+
+  // Sideways from straight wheels: the wheels wait
+  send_command_and_update(executor, 0.0, 0.5, 0.0);
+  expect_wheels_with_steering_error(0.3, 0.0);
+  // Between the tolerances: still waiting
+  expect_wheels_with_steering_error(0.2, 0.0);
+  // Within the resume tolerance: the wheels drive, projected
+  expect_wheels_with_steering_error(0.1, 5.0 * std::cos(0.1));
+  // Between the tolerances again: no new braking
+  expect_wheels_with_steering_error(0.2, 5.0 * std::cos(0.2));
+  // Above the alignment tolerance: braking starts again (without a ramp: at once)
+  expect_wheels_with_steering_error(0.3, 0.0);
+}
+
+TEST_F(ProximaSwerveControllerTest, resume_tolerance_above_the_alignment_tolerance_is_rejected)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("steering_alignment_tolerance", rclcpp::ParameterValue(0.26)),
+       rclcpp::Parameter("steering_resume_tolerance", rclcpp::ParameterValue(0.3))}),
+    controller_interface::return_type::OK);
+
+  ASSERT_EQ(controller_->on_configure(rclcpp_lifecycle::State()), NODE_ERROR);
+}
+
+TEST_F(ProximaSwerveControllerTest, one_misaligned_steering_keeps_all_wheels_at_standstill)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("steering_alignment_tolerance", rclcpp::ParameterValue(0.26))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+  run_update(command_time_);  // homing done, steering measured at 0
+  ASSERT_FALSE(controller_->is_homing());
+
+  // Starting with the rear left steering 0.5 rad off: no wheel drives, the others would drag it
+  set_steering_state(2, 0.5);
+  send_command_and_update(executor, 1.0, 0.0, 0.0);
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 0.0, 1e-9);
+  }
+
+  // 0.1 rad off is inside the tolerance: all wheels drive
+  set_steering_state(2, 0.1);
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  EXPECT_NEAR(wheel_command(0), 10.0, 1e-9);
+  EXPECT_NEAR(wheel_command(1), 10.0, 1e-9);
+  EXPECT_NEAR(wheel_command(2), 10.0 * std::cos(0.1), 1e-9);
+  EXPECT_NEAR(wheel_command(3), 10.0, 1e-9);
+}
+
+TEST_F(ProximaSwerveControllerTest, robot_brakes_while_a_steering_is_far_from_its_target)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("steering_alignment_tolerance", rclcpp::ParameterValue(0.26)),
+       rclcpp::Parameter("linear.max_acceleration", rclcpp::ParameterValue(0.5)),
+       rclcpp::Parameter("linear.max_deceleration", rclcpp::ParameterValue(1.0))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+  run_update(command_time_);  // homing done, steering measured at 0
+  ASSERT_FALSE(controller_->is_homing());
+
+  // 0.1 m/s forward after 20 updates of 0.005 m/s
+  send_command_and_update(executor, 0.1, 0.0, 0.0);
+  for (int step = 1; step < 20; step++) {
+    run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  }
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 1.0, 1e-9);
+  }
+
+  // Rear left steering is 0.5 rad off: no sudden stop, the robot brakes at 1 m/s^2
+  // (0.01 m/s per update) and every wheel gets the projection onto its own direction
+  set_steering_state(2, 0.5);
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  EXPECT_NEAR(wheel_command(0), 0.9, 1e-9);
+  EXPECT_NEAR(wheel_command(1), 0.9, 1e-9);
+  EXPECT_NEAR(wheel_command(2), 0.9 * std::cos(0.5), 1e-9);
+  EXPECT_NEAR(wheel_command(3), 0.9, 1e-9);
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  EXPECT_NEAR(wheel_command(0), 0.8, 1e-9);
+
+  // The steering is back: the ramp speeds up again from the braked speed (0.08 + 0.005 m/s)
+  set_steering_state(2, 0.0);
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 0.85, 1e-9);
+  }
+}
+
+TEST_F(ProximaSwerveControllerTest, twist_ramp_waits_while_the_wheels_wait)
+{
+  ASSERT_EQ(
+    InitController(
+      wheel_joint_names_, steering_joint_names_,
+      {rclcpp::Parameter("steering_alignment_tolerance", rclcpp::ParameterValue(0.26)),
+       rclcpp::Parameter("linear.max_acceleration", rclcpp::ParameterValue(0.5))}),
+    controller_interface::return_type::OK);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  activate_controller(executor);
+
+  // Half a second of waiting for the steering
+  send_command_and_update(executor, 0.0, 1.0, 0.0);
+  for (int step = 0; step < 50; step++) {
+    run_update(command_time_ + rclcpp::Duration::from_seconds(0.02));
+  }
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 0.0, 1e-9);
+  }
+
+  // The steering is there: the wheels start with the first ramp step (0.05 rad/s),
+  // not with the 0.25 m/s the ramp would have reached in the meantime
+  for (size_t i = 0; i < 4; i++) {
+    set_steering_state(i, PI / 2.0);
+  }
+  run_update(command_time_ + rclcpp::Duration::from_seconds(0.03));
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_NEAR(wheel_command(i), 0.05, 1e-9);
+  }
+}
+
 }  // namespace proxima_swerve_controller
 
 int main(int argc, char ** argv)

@@ -35,6 +35,9 @@ struct WheelCommand
   double steering_angle;          // Steering angle in radians
   double drive_velocity;          // Drive velocity in meters per second (m/s)
   double drive_angular_velocity;  // Drive angular velocity in radians per second (rad/s)
+  // Set by limit_wheel_command(): how far (rad) the measured steering angle still is from
+  // steering_angle. 0 for a stopped wheel.
+  double steering_error = 0.0;
 };
 
 /**
@@ -103,7 +106,9 @@ public:
    *   cannot pass its limits), and clamp it to the limits,
    * - wheel speed = speed * cos(measured angle - a): the part of the wanted velocity the wheel
    *   gives in the direction it points now. The sign follows by itself, and a wheel that is still
-   *   turning never pushes the robot the wrong way.
+   *   turning never pushes the robot the wrong way,
+   * - steering_error = |measured angle - steering angle|, 0 for a stopped wheel (without a
+   *   measurement the previous angle counts as measured).
    *
    * @param wheel_commands Output of compute_wheel_commands().
    * @param current_steering_angles Measured steering angles (rad).

@@ -127,9 +127,10 @@ WheelCommand SwerveDriveKinematics::limit_wheel_command(
   // The part of the wanted velocity the wheel gives in the direction it points now
   const double projection = std::cos(current_angle - direction);
 
+  const double steering_angle = std::clamp(best_angle, limits.min_angle, limits.max_angle);
   return {
-    std::clamp(best_angle, limits.min_angle, limits.max_angle),
-    wheel_command.drive_velocity * projection, wheel_command.drive_angular_velocity * projection};
+    steering_angle, wheel_command.drive_velocity * projection,
+    wheel_command.drive_angular_velocity * projection, std::abs(current_angle - steering_angle)};
 }
 
 OdometryState SwerveDriveKinematics::update_odometry(

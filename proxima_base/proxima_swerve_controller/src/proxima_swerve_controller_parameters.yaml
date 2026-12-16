@@ -1,6 +1,7 @@
 # Based on swerve_drive_controller_parameter.yaml from the swerve_drive_controller package
 # (https://github.com/nitin2606/ros2_controllers, branch feature/swerve-drive-controller, Apache-2.0).
-# Modified for the Proxima swerve base: steering limits, steering homing, shorter cmd_vel timeout.
+# Modified for the Proxima swerve base: steering limits, steering homing, shorter cmd_vel timeout,
+# robot velocity limits, steering speed limit, wheels waiting for the steering.
 
 proxima_swerve_controller:
 
@@ -121,6 +122,33 @@ proxima_swerve_controller:
     },
     read_only: true
   }
+  steering_max_velocity: {
+    type: double,
+    default_value: .nan,
+    description: "Max speed (rad/s) of the steering targets while driving. A new steering angle is approached in steps of at most this speed instead of being sent at once. NaN: no limit, the drive moves as fast as its own configuration allows.",
+    validation: {
+      "proxima_swerve_controller::gt_or_nan<>": [0.0]
+    },
+    read_only: true
+  }
+  steering_alignment_tolerance: {
+    type: double,
+    default_value: .nan,
+    description: "When any measured steering angle is further than this (rad) from its target, the robot does not speed up: it brakes along its current path (linear/angular max_deceleration) until the steering is there. From standstill the wheels wait. Without it, a wheel that is still turning drives the robot in the direction it points at the moment. NaN: never wait.",
+    validation: {
+      "proxima_swerve_controller::gt_or_nan<>": [0.0]
+    },
+    read_only: true
+  }
+  steering_resume_tolerance: {
+    type: double,
+    default_value: .nan,
+    description: "Braking started by steering_alignment_tolerance ends when every measured steering angle is within this distance (rad) of its target. Must not be larger than steering_alignment_tolerance. The gap between the two stops the braking from switching on and off in every update while the steering error stays near the tolerance. NaN: same as steering_alignment_tolerance.",
+    validation: {
+      "proxima_swerve_controller::gt_or_nan<>": [0.0]
+    },
+    read_only: true
+  }
   homing_velocity: {
     type: double,
     default_value: 0.5,
@@ -157,6 +185,62 @@ proxima_swerve_controller:
     },
     read_only: true
   }
+  linear:
+    max_velocity: {
+      type: double,
+      default_value: .nan,
+      description: "Max robot speed (m/s), length of (linear.x, linear.y). A faster command is scaled down as a whole, with angular.z. NaN: no limit.",
+      validation: {
+        "proxima_swerve_controller::gt_or_nan<>": [0.0]
+      },
+      read_only: true
+    }
+    max_acceleration: {
+      type: double,
+      default_value: .nan,
+      description: "Max change (m/s^2) of (linear.x, linear.y) when the speed does not get smaller. The ramp is shared with angular.z, so the command keeps its direction. NaN: no limit.",
+      validation: {
+        "proxima_swerve_controller::gt_or_nan<>": [0.0]
+      },
+      read_only: true
+    }
+    max_deceleration: {
+      type: double,
+      default_value: .nan,
+      description: "Max change (m/s^2) of (linear.x, linear.y) when the speed gets smaller, also after a cmd_vel timeout. NaN: same as linear.max_acceleration.",
+      validation: {
+        "proxima_swerve_controller::gt_or_nan<>": [0.0]
+      },
+      read_only: true
+    }
+  angular:
+    max_velocity: {
+      type: double,
+      default_value: .nan,
+      description: "Max turning speed (rad/s). A faster command is scaled down as a whole, with linear.x and linear.y. NaN: no limit.",
+      validation: {
+        "proxima_swerve_controller::gt_or_nan<>": [0.0]
+      },
+      read_only: true
+    }
+    max_acceleration: {
+      type: double,
+      default_value: .nan,
+      description: "Max change (rad/s^2) of angular.z when the turning speed does not get smaller. NaN: no limit.",
+      validation: {
+        "proxima_swerve_controller::gt_or_nan<>": [0.0]
+      },
+      read_only: true
+    }
+    max_deceleration: {
+      type: double,
+      default_value: .nan,
+      description: "Max change (rad/s^2) of angular.z when the turning speed gets smaller. NaN: same as angular.max_acceleration.",
+      validation: {
+        "proxima_swerve_controller::gt_or_nan<>": [0.0]
+      },
+      read_only: true
+    }
   odom: {
     type: string,
     default_value: "odom",

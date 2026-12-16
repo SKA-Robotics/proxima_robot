@@ -28,13 +28,16 @@ foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
 endforeach()
 
 # Generuje proxima_swerve_controller/proxima_swerve_controller_parameters.hpp (Params, ParamListener)
+# custom_validators.hpp: walidator gt_or_nan (NaN = brak limitu).
 generate_parameter_library(proxima_swerve_controller_parameters
   src/proxima_swerve_controller_parameters.yaml
+  include/proxima_swerve_controller/custom_validators.hpp
 )
 
 add_library(${PROJECT_NAME} SHARED
   src/proxima_swerve_controller.cpp
   src/swerve_drive_kinematics.cpp
+  src/twist_limiter.cpp
 )
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
@@ -70,6 +73,9 @@ if(BUILD_TESTING)
 
   ament_add_gmock(test_swerve_drive_kinematics test/test_swerve_drive_kinematics.cpp)
   target_link_libraries(test_swerve_drive_kinematics ${PROJECT_NAME})
+
+  ament_add_gmock(test_twist_limiter test/test_twist_limiter.cpp)
+  target_link_libraries(test_twist_limiter ${PROJECT_NAME})
 
   ament_add_gmock(test_proxima_swerve_controller test/test_proxima_swerve_controller.cpp)
   target_link_libraries(test_proxima_swerve_controller ${PROJECT_NAME})

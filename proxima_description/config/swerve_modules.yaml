@@ -9,17 +9,24 @@
 # Opcjonalnie: steer_direction / drive_direction: -1 odwraca kierunek (domyślnie 1).
 
 front_left:
-  steer_can_id: 318
-  drive_can_id: 566
+  steer_can_id: 316
+  drive_can_id: 567
+  steer_direction: -1
 
 front_right:
-  steer_can_id: 316
+  steer_can_id: 318
   drive_can_id: 321
+  drive_direction: -1
+  steer_direction: -1
 
 back_right:
   steer_can_id: 317
-  drive_can_id: 320
+  drive_can_id: 566
+  drive_direction: -1
+  steer_direction: -1
 
 back_left:
   steer_can_id: 319
-  drive_can_id: 567
+  drive_can_id: 320
+  steer_direction: -1
+

@@ -12,7 +12,8 @@ class GripperController:
         self.release_cmd_value = -0.8692137
         self.gripper_cmd_increment = 0.1
 
-    def step(self, value: float) -> float:
+    def step_single_axis(self, value: float) -> float:
+        # One axis: short presses close step by step, holding opens (old pad mapping)
         self.debouncer.update(value)
         if self.debouncer.is_falling_edge:
             if time.time() - self.pressed_time < self.hold_to_release_time:
@@ -31,12 +32,11 @@ class GripperController:
                 self.gripper_cmd = self.release_cmd_value
         return self.gripper_cmd
 
-    # Second deffinition of step() method - no idea why it is there (to be cheacked later)
-    # def step(self, value_close: float, value_open: float) -> float:
-    #     # Triggers are 0 at rest and 1 when fully pulled.
-    #     # Left closes, right opens. A released trigger must not send a command.
-    #     if value_close > 0.8:
-    #         self.gripper_cmd = 0.8
-    #     elif value_open > 0.8:
-    #         self.gripper_cmd = self.release_cmd_value
-    #     return self.gripper_cmd
+    def step(self, value_close: float, value_open: float) -> float:
+        # Triggers are 0 at rest and 1 when fully pulled.
+        # Left closes, right opens. A released trigger keeps the last command.
+        if value_close > 0.8:
+            self.gripper_cmd = 0.8
+        elif value_open > 0.8:
+            self.gripper_cmd = self.release_cmd_value
+        return self.gripper_cmd

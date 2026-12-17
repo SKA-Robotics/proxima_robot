@@ -271,7 +271,7 @@ class JoystickControl(Node):
 
     # REAL ROBOT
     # def _control_gripper(self, gripper_axis: float):
-    #     gripper_force_cmd = self.gripper_controller.step(gripper_axis)
+    #     gripper_force_cmd = self.gripper_controller.step_single_axis(gripper_axis)
     #     self.command_sender.send_gripper_command(gripper_force_cmd)
 
     def _control_gripper(self, gripper_axis_close: float, gripper_axis_open: float):

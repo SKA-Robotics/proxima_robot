@@ -1,5 +1,6 @@
 from enum import auto, Enum
 
+from moveit_msgs.srv import ServoCommandType
 from proxima_telop.gripper_controller import GripperController
 from proxima_telop.manip_config import DEFAULT_CONFIG, load_ros_params, ManipConfig
 from proxima_telop.ros_command_sender import RosCommandSender
@@ -82,12 +83,18 @@ class JoystickControl(Node):
         self.command_sender = RosCommandSender(
             config.cartesian_command_in_topic,
             config.joint_command_in_topic,
-            config.gripper_cmd_topic,
+            config.gripper_trajectory_topic,
+            config.gripper_joint_names,
+            config.gripper_open_position,
+            config.gripper_closed_position,
+            config.servo_command_type_service,
             config.preset_request_topic,
             config.mobile_base_cmd_topic,
             self.get_parameter('use_sim_time').value,
         )
         self.joy_receiver = RosJoyReceiver(config.joy_topic)
+        # Put moveit_servo in the type of the start mode right away, without waiting for the pad
+        self.command_sender.set_servo_command_type(ServoCommandType.Request.JOINT_JOG)
 
     def run(self):
         self.joy_receiver.register_callback(self.receive_command)
@@ -191,6 +198,12 @@ class JoystickControl(Node):
                 self.movement_mode = self.MovementMode.ANGULAR
             else:
                 self.movement_mode = self.MovementMode.LINEAR
+
+            # moveit_servo ignores input until its command type matches what we send
+            if self.space_mode == self.SpaceMode.JOINT:
+                self.command_sender.set_servo_command_type(ServoCommandType.Request.JOINT_JOG)
+            else:
+                self.command_sender.set_servo_command_type(ServoCommandType.Request.TWIST)
 
         elif self.subsystem_mode == self.SubsystemMode.DRIVE:
             self.gear_up_debouncer.update(buttons[self.Button.GEAR_UP])

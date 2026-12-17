@@ -33,7 +33,14 @@ class ManipConfig:
     joint_topic: str = '/manip/joint_states'
     preset_request_topic: str = '/preset_request'
     mobile_base_cmd_topic: str = '/base/proxima_swerve_controller/cmd_vel'
-    gripper_cmd_topic: str = '/manip/grip_action_controller/gripper_cmd'
+    gripper_trajectory_topic: str = '/manip/grip_action_controller/follow_joint_trajectory'
+    servo_command_type_service: str = '/manip/servo_node/switch_command_type'
+
+    # Gripper: both fingers get the same position. URDF limits: -0.002 .. 0.0346,
+    # a larger value moves the finger toward the center (closes)
+    gripper_joint_names: list[str] = ['joint_gripper_left', 'joint_gripper_right']
+    gripper_open_position: float = 0.0
+    gripper_closed_position: float = 0.0346
 
 
 DEFAULT_CONFIG = ManipConfig()
@@ -91,7 +98,21 @@ def load_ros_params(node: Node) -> ManipConfig:
     config.joint_command_in_topic = _param(
         node, 'joint_command_in_topic', config.joint_command_in_topic
     )
-    config.gripper_cmd_topic = _param(node, 'gripper_cmd_topic', config.gripper_cmd_topic)
+    config.gripper_trajectory_topic = _param(
+        node, 'gripper_trajectory_topic', config.gripper_trajectory_topic
+    )
+    config.servo_command_type_service = _param(
+        node, 'servo_command_type_service', config.servo_command_type_service
+    )
+    config.gripper_joint_names = list(
+        _param(node, 'gripper_joint_names', config.gripper_joint_names)
+    )
+    config.gripper_open_position = float(
+        _param(node, 'gripper_open_position', config.gripper_open_position)
+    )
+    config.gripper_closed_position = float(
+        _param(node, 'gripper_closed_position', config.gripper_closed_position)
+    )
     config.preset_request_topic = _param(node, 'preset_request_topic', config.preset_request_topic)
     config.max_drive_linear = _param(node, 'max_drive_linear', config.max_drive_linear)
     config.max_drive_angular = _param(node, 'max_drive_angular', config.max_drive_angular)

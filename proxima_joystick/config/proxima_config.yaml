@@ -90,6 +90,12 @@ twist_cmd_frame_id: "tcp_connector"
 # ROS topic names
 joy_topic: "/joy"
 pose_topic: "/pose_cmd"
-gripper_cmd_topic: "/manip/grip_action_controller/gripper_cmd"
+gripper_trajectory_topic: "/manip/grip_action_controller/follow_joint_trajectory"
+servo_command_type_service: "/manip/servo_node/switch_command_type"
+
+# Gripper: both fingers get the same position (URDF: -0.002 .. 0.0346, larger = closed)
+gripper_joint_names: ["joint_gripper_left", "joint_gripper_right"]
+gripper_open_position: 0.0
+gripper_closed_position: 0.0346
 preset_request_topic: "/preset_request"
 mobile_base_cmd_topic: "/base/proxima_swerve_controller/cmd_vel"

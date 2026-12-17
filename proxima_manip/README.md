@@ -84,9 +84,9 @@ source install/setup.bash
 ros2 launch proxima_telop telop.launch.py use_sim_time:=false
 ```
 
-Terminal (ustawienie trybu jointów):
+Tryb wejścia moveit_servo (jointy / twist) ustawia `joystick_control` sam, po przejściu w tryb
+ramienia (X) i przy zmianie trybu jointy (Back) / kartezjański (Start). Ręcznie:
 ```bash
-source install/setup.bash
 ros2 service call /manip/servo_node/switch_command_type moveit_msgs/srv/ServoCommandType "{command_type: 0}"
 ```
 

@@ -51,7 +51,6 @@ def launch_setup(context):
     joystick_control = Node(
         package='proxima_telop',
         executable='joystick_control',
-        name='joystick_control',
         output='screen',
         parameters=[
             {
@@ -72,7 +71,8 @@ def launch_setup(context):
                 'cartesian_command_in_topic': '/servo_node/delta_twist_cmds',
                 'joint_command_in_topic': '/servo_node/delta_joint_cmds',
                 'joint_topic': '/joint_states',
-                'gripper_cmd_topic': '/grip_action_controller/gripper_cmd',
+                'gripper_trajectory_topic': '/grip_action_controller/follow_joint_trajectory',
+                'servo_command_type_service': '/servo_node/switch_command_type',
             }
         ],
     )

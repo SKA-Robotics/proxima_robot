@@ -106,7 +106,7 @@ def generate_launch_description():
     joystick_control = Node(
         package='proxima_telop',
         executable='joystick_control',
-        name='joystick_control',
+        # No name=: it would rename every node of the process (3x joystick_control)
         output='screen',
         parameters=[servo_yaml, sim_time],
     )

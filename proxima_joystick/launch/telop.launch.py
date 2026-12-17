@@ -49,6 +49,7 @@ def load_yaml(package_name, file_path):
 
 def generate_launch_description():
     launch_servo = LaunchConfiguration('launch_servo')
+    launch_joy = LaunchConfiguration('launch_joy')
     use_sim_time = LaunchConfiguration('use_sim_time')
 
     moveit_config = (
@@ -91,6 +92,7 @@ def generate_launch_description():
         executable='joy_node',
         name='joy_node',
         output='screen',
+        condition=IfCondition(launch_joy),
         parameters=[
             {
                 'device_id': 0,
@@ -115,6 +117,11 @@ def generate_launch_description():
                 'launch_servo',
                 default_value='true',
                 description='Start moveit_servo next to the joystick.',
+            ),
+            DeclareLaunchArgument(
+                'launch_joy',
+                default_value='false',
+                description='Start joy_node (disable if /joy is published elsewhere).',
             ),
             DeclareLaunchArgument(
                 'use_sim_time',
